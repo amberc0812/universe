@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amber · a universe</title>
+<meta name="claude:search" content="A full-screen dark loading page where a head-and-shoulders portrait is drawn from 66,000 glowing dots in WebGL. A ring loader counts up, the dots fly into place, the cursor becomes a small light the head turns toward, and clicking steps inside so the dots scatter into a starfield with three planets made of dots. Point-cloud portrait, particle hero, personal universe landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400&family=Instrument+Serif:ital@0;1&family=Chicle&family=Noto+Serif+SC:wght@400&display=swap">
+<style>
+/* VOICE calm, quiet, a little wonder · IDEA a person seen from far is a figure; up close each point is a star
+   PICTURE a bust of 66,000 dots that becomes a starfield · COLOUR night #050607, cool ink, cream shine, three planet hues
+   TYPE Instrument Serif + Geist, Geist Mono labels, Chicle for planet names · LAYOUT full-screen stage, text at the edges */
+:root{--night:#050607;--paper:#F5EFE4;--ink:#C9D1D6;--muted:#7E8A92;--line:#22272A;
+--mono:"Geist Mono",ui-monospace,Menlo,monospace;--sans:"Geist",ui-sans-serif,system-ui,sans-serif;--serif:"Instrument Serif","Noto Serif SC",Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--night)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;color:var(--paper)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.acct{position:absolute;top:18px;right:calc(clamp(20px,4vw,64px) + 220px);display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .9s .3s;z-index:8}
+.page[data-phase=ready] .acct{opacity:1}
+.acb{height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:rgba(5,6,7,.6);color:var(--muted);font:12px var(--sans)}
+.acb:hover{color:var(--paper);border-color:#5B6770}
+.sync{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5B6770}
+.sync.err{color:#E0A89B}
+.signin{position:absolute;top:66px;right:clamp(20px,4vw,64px);z-index:20;width:min(340px,calc(100vw - 32px));padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(8,9,10,.96);display:flex;flex-direction:column;gap:10px;font:13px var(--sans);color:var(--ink)}
+.signin[hidden]{display:none}.signin,.signin *{cursor:auto!important}.signin button{cursor:pointer!important}
+.signin input{height:40px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--paper);font:15px var(--sans);outline:none}
+.signin div{display:flex;gap:8px;justify-content:flex-end}
+.signin .sx{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:none;color:#9AA3A9;font:12px var(--sans)}
+.signin .sgo{height:34px;padding:0 16px;border:0;border-radius:17px;background:var(--paper);color:var(--night);font:600 12px var(--sans)}
+.signin .smsg{margin:0;font:12px var(--sans);color:#9AA3A9}
+.page[data-role=visitor] .dustbtn,.page[data-role=visitor] .newstar,.page[data-role=visitor] .starp .sect .add,.page[data-role=visitor] .addrec,.page[data-role=visitor] .quick,.page[data-role=visitor] .dl,.page[data-role=visitor] .ltd,.page[data-role=visitor] .sfoot,.page[data-role=visitor] .motes,.page[data-role=visitor] .ed .foot,.page[data-role=visitor] .ed .tools,.page[data-role=visitor] .ed .drop,.page[data-role=visitor] .ed [data-link],.page[data-role=visitor] .ed .x,.page[data-role=visitor] .ed .note,.page[data-role=visitor] .ed .swr,.page[data-role=visitor] .ed .fsw{display:none!important}
+.law.edit{cursor:text}.law.empty{color:#5B6770}
+.lawin{width:100%;height:40px;border:0;border-bottom:1px solid #5B6770;background:none;color:var(--paper);font:italic 22px var(--serif);outline:none}
+.fc a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<style>
+.page{position:fixed;inset:0;overflow:hidden;background:var(--night);cursor:crosshair;touch-action:none}
+.page[data-phase=ready],.page[data-phase=ready] *{cursor:none}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;filter:invert(1);
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stage{position:absolute;inset:0}.stage canvas{width:100%;height:100%;display:block}
+.loader{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .5s .15s}
+.page[data-phase=ready] .loader{opacity:0}
+.loader svg{position:absolute;top:50%;left:50%;width:220px;height:220px;translate:-50% -50%;overflow:visible}
+.loader circle{fill:color-mix(in srgb,var(--paper) 18%,transparent);transition:fill .25s,r .25s}
+.loader circle[data-on]{fill:var(--paper);r:2.2px}
+.count{position:absolute;top:50%;left:50%;translate:-50% -60%;font:34px var(--mono);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.llabel{position:absolute;top:50%;left:50%;translate:-50% 26px;font:11px var(--mono);text-transform:uppercase;letter-spacing:.12em;opacity:.5;white-space:nowrap}
+.fade{position:absolute;margin:0;opacity:0;transition:opacity .9s,translate .9s cubic-bezier(.22,1,.36,1)}
+.logo{top:20px;left:clamp(20px,4vw,64px);font:26px var(--serif);color:inherit;text-decoration:none}
+.name,.tag{top:50%;font-weight:400;font-size:clamp(17px,1.6vw,24px);letter-spacing:-.01em;translate:0 calc(10px - 50%)}
+.name{left:clamp(20px,4vw,64px)}.tag{right:clamp(20px,4vw,64px);color:var(--muted);transition-delay:.12s;font-family:var(--serif);font-style:italic;font-size:clamp(19px,1.9vw,28px)}
+.hint{bottom:22px;left:50%;translate:-50% 10px;font:11px var(--mono);text-transform:uppercase;letter-spacing:.12em;white-space:nowrap;transition-delay:.5s}
+.page[data-phase=ready][data-view=me] .logo{opacity:.9}
+.page[data-phase=ready][data-view=me] .name,.page[data-phase=ready][data-view=me] .tag{opacity:1;translate:0 -50%}
+.page[data-phase=ready][data-view=me] .hint{opacity:.45;translate:-50% 0}
+.page[data-view=sky] .logo{opacity:.9}
+.lang{position:absolute;top:18px;right:clamp(20px,4vw,64px);display:flex;gap:2px;border:1px solid var(--line);border-radius:18px;padding:3px;opacity:0;transition:opacity .9s .3s}
+.page[data-phase=ready] .lang{opacity:1}
+.lang button{height:30px;min-width:40px;border:0;border-radius:15px;background:none;color:var(--muted);font:12px var(--sans)}
+.lang button[aria-pressed=true]{background:var(--paper);color:var(--night)}
+.lang button:focus-visible,.btn:focus-visible{outline:1px solid var(--paper);outline-offset:3px}
+</style>
+<main class="page" data-phase="loading" data-view="me">
+  <div class="stage" aria-hidden="true"></div>
+  <div class="loader" role="progressbar" aria-label="Gathering the stars" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+    <span class="count">000</span><span class="llabel" data-t="label">75,000 stars</span>
+  </div>
+  <a class="logo fade" href="#">Amber.</a>
+  <h1 class="name fade" data-t="name">Amber</h1>
+  <p class="tag fade" data-t="tag">I am the universe.</p>
+  <div class="acct"><span class="sync" aria-live="polite"></span><button type="button" class="acb" hidden></button></div>
+  <form class="signin" hidden><span data-t="siT">Sign in to edit your universe</span><input type="email" name="e" required autocomplete="email" aria-label="Email" placeholder="you@example.com"><div><button type="button" class="sx" data-t="cancel">Cancel</button><button type="submit" class="sgo" data-t="siGo">Send me a link</button></div><p class="smsg" aria-live="polite"></p></form>
+  <div class="lang" role="group" aria-label="Language"><button aria-pressed="true" data-l="en">EN</button><button aria-pressed="false" data-l="zh">中</button></div>
+
+<style>
+.sky{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.page[data-view=sky] .sky{opacity:1;transition-delay:1.6s}
+.page[data-view=sky] .sky .pl,.page[data-view=sky] .sky .btn{pointer-events:auto}
+.pl[hidden],.newstar[hidden],.dl[hidden],.addrec[hidden],.quick[hidden]{display:none!important}
+.pl{cursor:none;position:absolute;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--paper);background:none;border:0;padding:6px 10px}
+.pl b{font:400 var(--fs,26px) "Chicle",var(--serif);line-height:1}
+.pl span{font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.skytop{position:absolute;top:72px;left:50%;translate:-50% 0;text-align:center;display:flex;flex-direction:column;gap:6px}
+.skytop .gal{font:52px "Noto Serif SC",serif;line-height:1}
+.skytop .sub{font:italic 19px var(--serif);color:var(--ink)}
+.skytop .note{font:10px var(--mono);letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.btn{position:absolute;bottom:22px;height:40px;padding:0 18px;display:flex;align-items:center;border:1px solid var(--line);border-radius:20px;background:rgba(5,6,7,.6);color:var(--ink);font:12px var(--sans);text-decoration:none;transition:border-color .3s,color .3s}
+.btn:hover{border-color:#5B6770;color:var(--paper)}
+.back{left:clamp(20px,4vw,64px)}.full{right:clamp(20px,4vw,64px)}
+.sample{position:absolute;bottom:72px;right:clamp(20px,4vw,64px);font:10px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.rocket{position:absolute;left:0;top:0;width:44px;height:26px;margin:-13px 0 0 -28px;pointer-events:none;z-index:9;opacity:0;transition:opacity .4s}
+.page[data-phase=ready] .rocket.on{opacity:1}
+@media (max-width:700px){.name,.tag{font-size:16px;top:72px;translate:0 10px}
+.page[data-phase=ready][data-view=me] .name,.page[data-phase=ready][data-view=me] .tag{translate:0 0}.hint{bottom:60px}.skytop{top:64px}.skytop .gal{font-size:40px}.sample{bottom:120px}
+.btn{bottom:60px}}
+</style>
+  <div class="sky" aria-live="polite">
+    <div class="skytop"><span class="gal">习</span><span class="sub" data-t="galSub">What you are learning to make, with hands and head.</span><span class="note" data-t="galNote">Formed by AI · Dec 2026 · re-forms monthly</span></div>
+    <button type="button" class="pl" data-k="0" style="--c:#9FC2D9;--fs:34px"><b>Design</b><span></span></button>
+    <button type="button" class="pl" data-k="1" style="--c:#7E8A92;--fs:26px"><b>Pottery</b><span></span></button>
+    <button type="button" class="pl" data-k="2" style="--c:#B7D9A8;--fs:22px"><b>Investment</b><span></span></button>
+    <a class="btn full" href="https://claude.ai/artifact/TJ63zAY5A5VoKE9HTB5sVM#artboard-Universe" data-t="full">Open the full universe →</a>
+  </div>
+<style>
+.starp{position:absolute;top:92px;bottom:84px;right:clamp(20px,4vw,64px);width:min(460px,42vw);display:flex;flex-direction:column;gap:16px;opacity:0;pointer-events:none;transition:opacity .6s;overflow:auto;scrollbar-width:none}
+.page[data-view=star] .starp{opacity:1;pointer-events:auto;transition:opacity 1s 1.2s}
+.starp .kick{font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.starp h2{margin:0;font:400 clamp(48px,5vw,72px)/1 "Chicle",var(--serif);color:var(--c)}
+.starp .law{margin:0;font:italic 22px/1.3 var(--serif);color:var(--paper)}
+.starp .stat{font:11px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.starp .sect{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.starp .sect span{font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.starp .add{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:15px;background:none;color:var(--ink);font:12px var(--sans)}
+.starp .add:hover{border-color:#5B6770;color:var(--paper)}
+.lights{display:flex;flex-direction:column}
+.lt{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid rgba(34,39,42,.6);background:none;color:var(--ink);text-align:left;font:15px var(--sans);transition:color .3s}
+.lt i{width:8px;height:8px;border-radius:4px;background:var(--paper);opacity:.35;transition:opacity .3s,box-shadow .3s}
+.lt small{display:block;margin-top:3px;font:10px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.lt em{font:normal 11px var(--mono);color:var(--muted)}
+.lt[aria-pressed=true]{color:var(--paper)}.lt[aria-pressed=true] i{opacity:1;box-shadow:0 0 12px 3px rgba(245,239,228,.5)}
+.lt:hover{color:var(--paper)}
+.ltw{position:relative}.ltw .lt{padding-right:56px}.ltw .lt em{margin-right:0}
+.ltd{position:absolute;right:26px;top:50%;translate:0 -50%;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:15px;background:none;color:#7A6A66;opacity:0;transition:opacity .2s,color .2s,background .2s}
+.ltd svg{width:15px;height:15px}
+.ltw:hover .ltd,.ltd:focus-visible{opacity:1}.ltd:hover{color:#E0A89B;background:rgba(224,168,155,.1)}
+.newl{display:none;flex-direction:column;gap:12px;padding:14px 0 6px}.newl.on{display:flex}
+.fpick{display:flex;flex-wrap:wrap;gap:6px}
+.fpick button{height:32px;padding:0 13px;border:1px solid var(--line);border-radius:16px;background:none;color:var(--muted);font:12px var(--sans);display:inline-flex;align-items:center;gap:6px}
+.fpick button svg{width:13px;height:13px}
+.fpick button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--night)}
+.fcustom,.frow{display:flex;gap:8px;align-items:center}.frow{justify-content:flex-end}
+.fcustom input{flex:1;height:32px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--paper);font:13px var(--sans);outline:none}
+.lightit{height:34px;padding:0 18px;border:0;border-radius:17px;background:var(--paper);color:var(--night);font:600 12px var(--sans)}
+.lightit:disabled{background:var(--line);color:var(--muted)}
+.newl input[name=n]{flex:none;height:38px;border:0;border-bottom:1px solid #5B6770;background:none;color:var(--paper);font:italic 20px var(--serif);outline:none}
+.forms{display:flex;gap:6px;flex-wrap:wrap}
+.forms button{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:15px;background:none;color:var(--muted);font:12px var(--sans)}
+.forms button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--night)}
+.recs{display:flex;flex-direction:column}
+.rc{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid rgba(34,39,42,.6)}
+.rc b{font:400 15px var(--sans);color:var(--paper)}.rc span{font:10px var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.rc .d{grid-row:1/3;grid-column:2;align-self:center}
+.empty{font:italic 17px var(--serif);color:var(--muted);padding:10px 0}
+.samp{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#4A535A}
+.ll{position:absolute;left:0;top:0;padding:4px 8px;border:0;background:none;color:var(--paper);font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
+.page[data-view=star] .ll.on{opacity:.85;pointer-events:auto}
+.ll[aria-pressed=true]{opacity:1!important;text-shadow:0 0 10px rgba(245,239,228,.7)}
+.ll::before{content:"";display:inline-block;width:14px;height:1px;background:currentColor;vertical-align:middle;margin-right:6px;opacity:.6}
+.sback{left:clamp(20px,4vw,64px);opacity:0;pointer-events:none;transition:opacity .6s}
+.page[data-view=star] .sback{opacity:1;pointer-events:auto;transition-delay:1.2s}
+.page[data-view=star] .logo{opacity:.9}
+@media (max-width:900px){.starp{top:auto;bottom:70px;left:16px;right:16px;width:auto;max-height:45vh}}
+</style>
+  <div class="lls"></div>
+  <section class="starp" aria-label="Star">
+    <span class="kick"></span><h2></h2><p class="law"></p><span class="stat"></span>
+    <div class="sect"><span data-t="lightsH">Lights</span><button type="button" class="add" data-t="newLight">+ New light</button></div>
+    <form class="newl"><input name="n" data-tp="lightPh" placeholder="Name this light" autocomplete="off" aria-label="Light name">
+      <span class="kick" data-t="pickForms">Which forms? Pick one or more</span>
+      <div class="fpick" role="group" aria-label="Forms"></div>
+      <div class="fcustom"><input name="c" data-tp="customPh" placeholder="Or name your own form" autocomplete="off" aria-label="Custom form"><button type="button" class="add cadd" data-t="addForm">Add</button></div>
+      <div class="frow"><button type="button" class="add ncancel" data-t="cancel">Cancel</button><button type="submit" class="lightit" data-t="lightIt" disabled>Light it</button></div></form>
+    <div class="lights"></div>
+    <div class="sect"><span class="ltitle"></span><button type="button" class="dl dlL" data-t="delLight">Delete light</button></div>
+    <div class="confirm cL" role="alertdialog"><p></p><div><button type="button" class="cc" data-t="cancel">Cancel</button><button type="button" class="cd" data-t="delYes">Delete</button></div></div>
+    <div class="fbar"><div class="forms" role="group" aria-label="Forms"></div><button type="button" class="addrec"></button></div>
+    <div class="recs"></div>
+    <form class="quick"><span data-t="quickL">Quick</span><input aria-label="Quick note" autocomplete="off"></form>
+    <span class="samp" data-t="sampleStar">Sample content</span>
+    <div class="sfoot"><button type="button" class="dl dlS" data-t="delStar">Delete this star</button></div>
+    <div class="confirm cS" role="alertdialog"><p></p><div><button type="button" class="cc" data-t="cancel">Cancel</button><button type="button" class="cd" data-t="delYes">Delete</button></div></div>
+  </section>
+  <button class="btn sback" type="button" data-t="backGal">← Back to the galaxy</button>
+<style>
+.fbar{display:flex;align-items:center;gap:8px}
+.dl{height:26px;padding:0 10px;border:0;border-radius:13px;background:none;color:#7A6A66;font:11px var(--sans);transition:color .2s,background .2s}
+.dl:hover{color:#E0A89B;background:rgba(224,168,155,.08)}
+.sfoot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.confirm{display:none;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid rgba(224,168,155,.35);border-radius:12px;background:rgba(224,168,155,.05)}
+.confirm.on{display:flex}.confirm p{margin:0;font:13px/1.5 var(--sans);color:var(--ink)}
+.confirm div{display:flex;gap:8px;justify-content:flex-end}
+.confirm .cc{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:16px;background:none;color:#9AA3A9;font:12px var(--sans)}
+.confirm .cd{height:32px;padding:0 16px;border:0;border-radius:16px;background:#E0A89B;color:var(--night);font:600 12px var(--sans)}.fbar .forms{flex:1}
+.addrec{height:30px;padding:0 13px;border:0;border-radius:15px;background:var(--paper);color:var(--night);font:600 12px var(--sans);white-space:nowrap}
+.rc{cursor:none;width:100%;border:0;border-bottom:1px solid rgba(34,39,42,.6);background:none;text-align:left;color:inherit;transition:background .25s}
+.rc:hover{background:rgba(245,239,228,.03)}
+.rc .th{display:inline-block;width:22px;height:22px;border-radius:4px;background-size:cover;background-position:center;vertical-align:middle;margin-right:8px}
+.rc .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.quick{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
+.quick span{font:10px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.quick input{flex:1;height:40px;border:0;background:none;color:var(--paper);font:italic 17px var(--serif);outline:none}
+.ed{position:absolute;z-index:9;left:clamp(20px,4vw,64px);top:92px;bottom:84px;width:min(760px,calc(100% - min(460px,42vw) - clamp(20px,4vw,64px)*2 - 40px));display:none;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:rgba(7,8,10,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 40px 120px -30px #000;animation:edin .5s cubic-bezier(.2,.8,.2,1)}
+.ed.on{display:flex}.ed,.ed *{cursor:auto!important}.ed button,.ed label{cursor:pointer!important}
+@keyframes edin{from{opacity:0;translate:-16px 0}to{opacity:1;translate:0 0}}
+.ed .top{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.ed .crumb{flex:1;font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed .crumb b{font-weight:400;color:var(--c,#C9D1D6)}
+.ed .fsw{display:flex;gap:6px;flex-wrap:wrap;padding:14px 22px 0}
+.ed .fsw button{height:28px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--muted);font:12px var(--sans)}
+.ed .fsw button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--night)}
+.ed .body{flex:1;overflow:auto;padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px}
+.ed .ttl{width:100%;border:0;background:none;color:var(--paper);font:400 34px/1.15 var(--serif);outline:none;padding:0}
+.ed .ttl::placeholder,.ed textarea::placeholder,.ed input::placeholder{color:#4F585E}
+.ed .tools{display:flex;gap:4px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ed .tools button{height:30px;min-width:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:#9AA3A9;font:12px var(--mono)}
+.ed .tools button:hover{background:rgba(245,239,228,.06);color:var(--paper)}
+.ed .tools i{flex:1}
+.ed textarea{width:100%;min-height:200px;flex:1;resize:none;border:0;background:none;color:#D9DDE0;font:16px/1.7 var(--sans);outline:none}
+.ed .lbl{font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ed .line{width:100%;height:42px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--paper);font:16px var(--sans);outline:none}
+.ed .line:focus,.ed .ttl:focus{border-color:#5B6770}
+.drop{display:grid;place-items:center;gap:6px;min-height:120px;border:1px dashed #3A4246;border-radius:14px;color:#9AA3A9;font:13px var(--sans);text-align:center;padding:18px;transition:border-color .2s,background .2s}
+.drop.big{min-height:220px}.drop.over{border-color:var(--paper);background:rgba(245,239,228,.04)}
+.drop small{font:11px var(--mono);color:#5B6770;letter-spacing:.06em}
+.cards{display:flex;gap:10px;flex-wrap:wrap}
+.fc{position:relative;width:150px;padding:12px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px;background:rgba(245,239,228,.02)}
+.fc .k{font:10px var(--mono);letter-spacing:.14em;color:var(--c,#9FC2D9)}
+.fc b{font:400 13px var(--sans);color:var(--paper);overflow-wrap:anywhere}
+.fc small{font:11px var(--mono);color:var(--muted)}
+.fc .x{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:11px;background:rgba(5,6,7,.7);color:#9AA3A9;font:12px var(--sans)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{position:relative;display:flex;flex-direction:column;gap:6px}
+.ph img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
+.ph input{height:30px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--paper);font:italic 14px var(--serif);outline:none}
+.ph .x{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:12px;background:rgba(5,6,7,.75);color:#C9D1D6}
+.sticky{align-self:flex-start;width:min(360px,100%);aspect-ratio:1;padding:24px;border-radius:4px;box-shadow:0 20px 40px -18px #000;rotate:-1.5deg;transition:background .3s}
+.sticky textarea{min-height:0;height:100%;color:#22262A;font:italic 24px/1.35 var(--serif)}
+.sticky textarea::placeholder{color:rgba(34,38,42,.45)}
+.swr{display:flex;gap:8px}.swr button{width:26px;height:26px;border-radius:13px;border:2px solid transparent}.swr button[aria-pressed=true]{border-color:var(--paper)}
+.rrow{display:flex;gap:8px;flex-wrap:wrap}.rrow button{height:30px;padding:0 13px;border:1px solid var(--line);border-radius:15px;background:none;color:var(--muted);font:12px var(--sans)}.rrow button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--night)}
+.ed input[type=date]{color-scheme:dark;width:200px}
+.ed .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line)}
+.ed .foot .app{flex:1;min-width:160px;height:34px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--paper);font:13px var(--sans);outline:none}
+.vis{display:flex;border:1px solid var(--line);border-radius:16px;padding:2px}
+.vis button{height:28px;padding:0 11px;border:0;border-radius:14px;background:none;color:var(--muted);font:12px var(--sans)}
+.vis button[aria-pressed=true]{background:rgba(245,239,228,.12);color:var(--paper)}
+.ed .gbtn{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:none;color:#9AA3A9;font:12px var(--sans)}
+.ed .gbtn:hover{color:var(--paper);border-color:#5B6770}
+.ed .del{color:#C98A7E}
+.ed .save{height:36px;padding:0 18px;border:0;border-radius:18px;background:var(--paper);color:var(--night);font:600 12px var(--sans);transition:box-shadow .3s}
+.ed .save:hover{box-shadow:0 0 24px 2px rgba(245,239,228,.35)}.ed .save:disabled{background:var(--line);color:#5B6770;box-shadow:none}
+.ed .note{font:11px var(--mono);color:#5B6770}
+@media (max-width:900px){.ed{left:12px;right:12px;width:auto;top:70px;bottom:12px}}
+</style>
+  <section class="ed" role="dialog" aria-label="Record">
+    <div class="top"><span class="crumb"></span><button type="button" class="gbtn edx" data-t="close">Close</button></div>
+    <div class="fsw" role="group" aria-label="Form"></div>
+    <div class="body"></div>
+    <div class="foot">
+      <input class="app" data-tp="appliedPh" placeholder="Applied to (optional)" aria-label="Applied to">
+      <div class="vis" role="group" aria-label="Who can see it"><button type="button" data-v="me" data-t="visMe">Only me</button><button type="button" data-v="sky" data-t="visSky">Visible in the sky</button></div>
+      <button type="button" class="gbtn del" data-t="delRec">Delete</button>
+      <button type="button" class="save" data-t="saveRec">Save · let it shine</button>
+    </div>
+  </section>
+<style>
+.newstar{position:absolute;bottom:22px;left:50%;translate:-50% 0;height:40px;padding:0 20px;border:0;border-radius:20px;background:var(--paper);color:var(--night);font:600 13px var(--sans);opacity:0;pointer-events:none;transition:opacity .6s,box-shadow .3s}
+.newstar:hover{box-shadow:0 0 26px 2px rgba(245,239,228,.35)}
+.page[data-view=sky] .newstar{opacity:1;pointer-events:auto;transition-delay:1.6s}
+.birth{position:absolute;inset:0;z-index:12;display:none;place-items:center;background:radial-gradient(ellipse at 50% 55%,rgba(5,6,7,.55),rgba(5,6,7,.92) 70%)}
+.birth.on{display:grid}
+.birth form{width:min(640px,calc(100vw - 40px));display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.birth .step{display:none;flex-direction:column;align-items:center;gap:16px;width:100%;animation:rise .7s ease-out both}.birth .step.on{display:flex}
+@keyframes rise{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.birth .q{font:11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#9AA3A9}
+.birth h3{margin:0;font:400 clamp(38px,4.5vw,54px)/1.05 var(--serif)}
+.birth .seed{width:10px;height:10px;border-radius:5px;background:var(--paper);box-shadow:0 0 22px 6px rgba(159,194,217,.5);animation:seedp 2.4s ease-in-out infinite;margin-bottom:6px}
+@keyframes seedp{50%{scale:1.6}}
+.birth input{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--paper);text-align:center;outline:none}
+.birth input:focus{border-color:#5B6770}
+.birth .nm{height:84px;font:400 60px "Chicle",var(--serif)}
+.birth .kw{height:56px;font:italic 30px var(--serif)}
+.birth .lw{height:56px;font:italic 28px var(--serif);color:#F5EFE4}
+.birth .hint2{font:12px var(--sans);color:#5B6770}
+.birth .swatch{display:flex;gap:8px;align-items:center;font:11px var(--mono);color:#9AA3A9;letter-spacing:.1em}
+.birth .swatch i{width:14px;height:14px;border-radius:7px;background:var(--sc,#C9D1D6);box-shadow:0 0 14px var(--sc,#C9D1D6)}
+.birth .kinds{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.birth .kinds button{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:16px;background:none;color:#9AA3A9;font:12px var(--sans)}
+.birth .kinds button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--night)}
+.birth .row2{display:flex;gap:10px;justify-content:center}
+.birth .go2{height:46px;padding:0 28px;border:0;border-radius:23px;background:var(--paper);color:var(--night);font:600 14px var(--sans)}
+.birth .go2:disabled{background:var(--line);color:#5B6770}
+.birth .gh{height:46px;padding:0 20px;border:1px solid var(--line);border-radius:23px;background:none;color:#9AA3A9;font:12px var(--sans)}
+.birth .born{font:400 72px/1 "Chicle",var(--serif);color:var(--sc)}
+.birth .bl{font:italic 24px var(--serif);color:#F5EFE4;margin:0}
+.birth .bn{font:13px var(--sans);color:#9AA3A9;margin:0;max-width:480px}
+.birth.lift{background:none;pointer-events:none}.birth.lift form{display:none}
+</style>
+  <button class="newstar" type="button" data-t="newStar">+ New star</button>
+  <div class="birth" role="dialog" aria-label="A new star">
+    <form autocomplete="off">
+      <div class="seed" aria-hidden="true"></div>
+      <div class="step on" data-s="1"><span class="q" data-t="bQ1">What is this star?</span><input class="nm" name="nm" aria-label="Star name" data-tp="bNamePh" placeholder="Name it"><span class="hint2" data-t="bH1">Any topic you like. You don't need to decide where it belongs; it will find its galaxy.</span></div>
+      <div class="step" data-s="2"><span class="q" data-t="bQ2">Give it two to four words. They become its colours.</span><input class="kw" name="kw" aria-label="Keywords" data-tp="bKwPh" placeholder="e.g. sky  mint"><span class="swatch"><i></i><span class="sw"></span></span></div>
+      <div class="step" data-s="3"><span class="q bq3"></span><div class="kinds" role="group" aria-label="Kind of law"></div><input class="lw" name="lw" aria-label="Planet law"><span class="hint2" data-t="bH3">You can rewrite it later. Old laws stay on the planet.</span></div>
+      <div class="step" data-s="4"><span class="q" data-t="bNew">A new star</span><span class="born"></span><p class="bl"></p><p class="bn" data-t="bDrift">It drifts free for now. As you fill it with lights, it will be drawn toward the stars it belongs with.</p></div>
+      <div class="row2"><button type="button" class="gh bx" data-t="cancel">Cancel</button><button type="submit" class="go2" disabled>Continue</button></div>
+    </form>
+  </div>
+<style>
+.dustbtn{position:absolute;top:18px;right:calc(clamp(20px,4vw,64px) + 108px);height:38px;padding:0 14px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:19px;background:rgba(5,6,7,.6);color:var(--ink);font:12px var(--sans);opacity:0;transition:opacity .9s .3s,border-color .3s,color .3s}
+.page[data-phase=ready] .dustbtn{opacity:1}.dustbtn:hover{border-color:#5B6770;color:var(--paper)}
+.dustbtn kbd{font:10px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.dustbtn svg{width:20px;height:18px}
+.motes{position:absolute;inset:0;pointer-events:none;z-index:6}
+.mote{position:absolute;left:0;top:0;width:76px;height:66px;margin:-33px 0 0 -38px;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;will-change:transform}
+.mote svg{width:100%;height:100%;overflow:visible;display:block;transition:scale .35s,filter .35s;scale:var(--k,1)}
+.mote .fl{transform-origin:80px 38px;transform-box:view-box;animation:flap var(--fp) ease-in-out var(--fd) infinite}
+.mote .fl2{transform-origin:82px 47px;transform-box:view-box;animation:flap2 var(--fp) ease-in-out var(--fd) infinite}
+@keyframes flap{0%,100%{rotate:0deg}50%{rotate:-11deg}}
+@keyframes flap2{0%,100%{rotate:0deg}50%{rotate:10deg}}
+.mote:hover svg,.mote:focus-visible svg,.mote.grab svg{filter:drop-shadow(0 0 10px color-mix(in srgb,currentColor 55%,transparent))}
+.mote.born svg{animation:born 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes born{from{opacity:0;scale:.2;filter:blur(6px)}to{opacity:1;scale:1;filter:none}}
+.peek{position:absolute;z-index:8;max-width:240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(8,9,10,.94);font:13px/1.45 var(--sans);color:var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
+.peek.on{opacity:1}.peek img{display:block;max-width:100%;max-height:120px;border-radius:6px;margin-bottom:6px}
+.dbox{position:absolute;z-index:10;width:min(380px,calc(100vw - 32px));padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(8,9,10,.96);box-shadow:0 30px 80px -20px #000;display:none;flex-direction:column;gap:10px}
+.dbox.on{display:flex}.dbox,.dbox *{cursor:auto!important}.dbox button,.dbox label{cursor:pointer!important}
+.dbox .ttl{font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dbox textarea{width:100%;min-height:84px;resize:vertical;border:0;border-bottom:1px solid var(--line);background:none;color:var(--paper);font:italic 20px/1.35 var(--serif);outline:none;padding:4px 0}
+.dbox .pic{display:none;position:relative}.dbox .pic.on{display:block}.dbox .pic img{max-width:100%;max-height:180px;border-radius:8px;display:block}
+.dbox .pic button{position:absolute;top:6px;right:6px;height:26px;padding:0 10px;border:0;border-radius:13px;background:rgba(5,6,7,.8);color:var(--ink);font:11px var(--sans)}
+.dbox .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dbox .sp{flex:1}
+.dbox .g{height:36px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:18px;background:none;color:var(--ink);font:12px var(--sans)}
+.dbox .p{height:36px;padding:0 18px;border:0;border-radius:18px;background:var(--paper);color:var(--night);font:600 12px var(--sans)}
+.dbox .p:disabled{background:var(--line);color:var(--muted)}
+.dbox .meta{font:11px var(--mono);color:var(--muted)}.dbox .body{font:italic 20px/1.4 var(--serif);color:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere}
+.dbox .ai{font:12px/1.5 var(--sans);color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
+.dbox .g:focus-visible,.dbox .p:focus-visible,.mote:focus-visible,.dustbtn:focus-visible{outline:1px solid var(--paper);outline-offset:3px}
+.page.drag::before{content:"";position:absolute;inset:12px;border:1px dashed #5B6770;border-radius:20px;z-index:11;pointer-events:none}
+</style>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="crayon" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.7 0 0 0 1.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="t"/><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="2" result="w"/><feDisplacementMap in="t" in2="w" scale="1.8"/></filter>
+<pattern id="hu" width="23" height="5.2" patternUnits="userSpaceOnUse" patternTransform="rotate(33)"><path d="M0 .6 h7 M9 .6 h4.5 M15 .6 h6 M3 2 h5.5 M11 2 h8 M1 3.4 h3 M6 3.4 h9 M17 3.4 h5 M4 4.6 h6 M13 4.6 h4" stroke="rgba(25,35,60,.2)" stroke-width=".5" stroke-linecap="round"/><path d="M7.6 .6 h1 M21.5 .6 h1.2 M0 2 h2.2 M19.6 2 h3 M15.5 3.4 h1.2 M10.5 4.6 h2 M18 4.6 h4" stroke="rgba(255,255,255,.42)" stroke-width=".5" stroke-linecap="round"/></pattern>
+<pattern id="hl" width="23" height="5.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><path d="M0 .6 h7 M9 .6 h4.5 M15 .6 h6 M3 2 h5.5 M11 2 h8 M1 3.4 h3 M6 3.4 h9 M17 3.4 h5 M4 4.6 h6 M13 4.6 h4" stroke="rgba(25,35,60,.2)" stroke-width=".5" stroke-linecap="round"/><path d="M7.6 .6 h1 M21.5 .6 h1.2 M0 2 h2.2 M19.6 2 h3 M15.5 3.4 h1.2 M10.5 4.6 h2 M18 4.6 h4" stroke="rgba(255,255,255,.42)" stroke-width=".5" stroke-linecap="round"/></pattern>
+<pattern id="hb" width="23" height="5.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)"><path d="M0 .6 h7 M9 .6 h4.5 M15 .6 h6 M3 2 h5.5 M11 2 h8 M1 3.4 h3 M6 3.4 h9 M17 3.4 h5 M4 4.6 h6 M13 4.6 h4" stroke="rgba(25,35,60,.2)" stroke-width=".5" stroke-linecap="round"/><path d="M7.6 .6 h1 M21.5 .6 h1.2 M0 2 h2.2 M19.6 2 h3 M15.5 3.4 h1.2 M10.5 4.6 h2 M18 4.6 h4" stroke="rgba(255,255,255,.42)" stroke-width=".5" stroke-linecap="round"/></pattern>
+<radialGradient id="belly" cx=".5" cy=".9" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<path id="wu" d="M82 38 C 76 28, 64 17, 50 10 C 43 7, 35 5, 26 4 C 30 9, 33 14, 37 20 C 43 29, 50 37, 56 43 C 64 42, 73 40, 82 38 Z"/>
+<path id="bd" d="M100 39 C 99 35, 95 32, 90 32 C 85 32, 81 35, 77 37 C 68 39, 59 41, 52 43 C 44 41, 33 37, 18 33 C 28 38, 37 42, 44 46 C 35 50, 25 54, 13 58 C 28 56, 41 53, 52 51 C 62 53, 72 53, 81 50 C 88 48, 94 46, 98 43 L 104 41.2 L 99.5 40.3 Z"/>
+<path id="wl" d="M84 45 C 76 49, 66 53, 56 59 C 44 66, 32 75, 17 86 C 30 84, 43 80, 55 74 C 65 69, 73 62, 79 56 C 82 52, 84 49, 84 45 Z"/>
+<path id="bel" d="M62 50 C 70 52, 80 51, 88 47 C 92 45, 95 44, 97 43 C 90 49, 80 53, 70 53 Z"/>
+</defs></svg>
+  <button class="dustbtn" type="button" aria-label="Set a thought free (B)"><svg viewBox="10 0 98 90" aria-hidden="true" style="color:#BFD7E6"><g filter="url(#crayon)"><use href="#wu" fill="currentColor"/><use href="#bd" fill="currentColor"/><use href="#wl" fill="currentColor"/></g></svg><span data-t="dustBtn">Bird</span><kbd>B</kbd></button>
+  <div class="motes"></div>
+  <div class="peek" aria-hidden="true"></div>
+  <form class="dbox" aria-label="Set a thought free">
+    <textarea name="t" data-tp="dustPh" placeholder="A sentence, a thought, anything…"></textarea>
+    <div class="pic"><img alt=""><button type="button" data-t="dustRm">Remove</button></div>
+    <div class="row"><label class="g"><input type="file" accept="image/*" hidden><span data-t="dustImg">Add an image</span></label><span class="sp"></span><button type="button" class="g x" data-t="cancel">Cancel</button><button type="submit" class="p" data-t="dustGo" disabled>Let it drift</button></div>
+  </form>
+  <div class="dbox view" role="dialog" aria-label="Bird">
+    <div class="pic on"></div><div class="body"></div><span class="meta"></span>
+    <div class="row"><button type="button" class="g del" data-t="dustDel">Sweep away</button><span class="sp"></span><button type="button" class="p sort" data-t="dustSort">Bring it home</button><button type="button" class="g x" data-t="close">Close</button></div>
+  </div>
+  <svg class="rocket" viewBox="0 0 72 40" aria-hidden="true"><path d="M15 20 C 11 13, 5 14, 1 16 C 4 18, 2 20, 0 21 C 3 23, 4 25, 1 27 C 6 27, 11 26, 15 20 Z" fill="#C9772F"/><path d="M25 12 L18 2 Q 28 3 34 12 Z" fill="#F3DDA8"/><path d="M25 28 L18 38 Q 28 37 34 28 Z" fill="#F3DDA8"/><path d="M15 12 Q 36 8 52 12 L52 28 Q 36 32 15 28 Q 12 20 15 12 Z" fill="#A9D3DA"/><path d="M52 12 Q 64 14 68 20 Q 64 26 52 28 Z" fill="#F3DDA8"/><circle cx="31" cy="20" r="5" fill="#F4F1EA"/><circle cx="31" cy="20" r="3.6" fill="#B9B1A8"/><circle cx="42" cy="20" r="4" fill="#F4F1EA"/><circle cx="42" cy="20" r="2.8" fill="#B9B1A8"/></svg>
+</main>
+
+<script src="config.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const page = document.querySelector('.page'), stage = document.querySelector('.stage');
+const loaderEl = document.querySelector('.loader'), countEl = document.querySelector('.count'), ring = document.querySelector('.loader svg');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOTAL = 75000, PLANET_N = 5000, STRANDS = 0, PER = 36;
+
+/* ---------- words ---------- */
+const T = {
+  en: { label: '75,000 stars', name: 'Amber', tag: 'I am the universe.', hint: 'Move the light · click to step inside', galSub: 'What you are learning to make, with hands and head.', galNote: 'Formed by AI · Dec 2026 · re-forms monthly', active: 'Active', dormant: 'Dormant', drift: 'Drifting free', sample: 'Galaxy subtitle is a sample', back: 'Zoom out · see yourself', full: 'Open the full universe →', dustBtn: 'Bird', dustTtl: 'A passing bird', dustPh: 'A sentence, a thought, anything…', dustImg: 'Add an image', dustRm: 'Remove', cancel: 'Cancel', dustGo: 'Let it fly', dustAi: 'When you bring it home, AI will suggest which light and form it belongs to. You decide.', dustDel: 'Sweep away', close: 'Close', dustSort: 'Bring it home', sortSoon: 'Bringing birds home opens in the full universe.', hintDust: 'Move the light · click to step inside · B or double-click to set a thought free', newStar: '+ New star', signIn: 'Sign in', signOut: 'Sign out', siT: 'Sign in to edit your universe', siGo: 'Send me a link', siSent: 'Check your email and open the link on this device.', siErr: 'Could not send the link. Try again.', notOwner: 'Signed in, but this universe belongs to someone else.', saving: 'Saving…', saved: 'Saved', saveErr: 'Not saved — check connection', uploading: 'Uploading…', writeLaw: 'Write its law', lawPh: 'Its law, then Enter', today: 'today', yday: 'yesterday', daysAgo: (d) => d + ' days ago', weeksAgo: (w) => w + ' weeks ago', keptR: 'Saves to your universe automatically.', delLight: 'Delete light', delStar: 'Delete this star', delYes: 'Delete', cfL: (n, r) => `Delete the light “${n}” and its ${r} record${r === 1 ? '' : 's'}? This can't be undone.`, cfS: (n, l, r) => `Delete the star “${n}”, its ${l} light${l === 1 ? '' : 's'} and ${r} record${r === 1 ? '' : 's'}? Its planet will fade from the galaxy. This can't be undone.`, addTo: (f) => '+ Add to ' + f, addAny: '+ Add', quickL: 'Quick', quickPh: (f) => `A line for ${f}, then Enter`, appliedPh: 'Applied to (optional)', visMe: 'Only me', visSky: 'Visible in the sky', delRec: 'Delete', saveRec: 'Save · let it shine', newIn: 'New', editIn: 'Editing', readIn: 'Reading', ed: { ttlPh: 'Name what you learned', bodyPh: 'In your own words — what clicked today?', attach: '+ Attach', dropN: 'Drop a PDF, doc or image here, or', choose: 'choose a file', linkPh: 'or paste a link and press Enter', libDrop: 'Drop a PDF, doc or image', whyPh: 'Why it matters to you', photoDrop: 'Drop photos here', photoSub: 'several at once is fine', capPh: 'A line about it', datL: 'Date', stickyPh: 'One thought, short and loose', colL: 'Colour', remPh: 'Remind me to…', whenL: 'When', repL: 'Repeat', rep: ['Once', 'Every week', 'Every month'], urlPh: 'https://', urlL: 'Link', titlePh: 'Title', notePh: 'A note (optional)', textPh: 'Write anything' }, kept: 'Saved in this browser for the prototype. Files keep only their names.', firstLight: 'No lights yet. Start one with + New light.', bQ1: 'What is this star?', bNamePh: 'Name it', bH1: "Any topic you like. You don't need to decide where it belongs; it will find its galaxy.", bQ2: 'Give it two to four words. They become its colours.', bKwPh: 'e.g. sky  mint', bQ3: (n) => `Every planet has one law. What is ${n}'s?`, bH3: 'You can rewrite it later. Old laws stay on the planet.', bNew: 'A new star', bDrift: 'It drifts free for now. As you fill it with lights, it will be drawn toward the stars it belongs with.', bCont: 'Continue', bBorn: 'Let it be born', bVisit: 'Visit this star', bStay: 'Stay in the galaxy', kinds: { promise: ['A promise', 'e.g. a little every week'], belief: ['A belief', 'e.g. failure is part of the craft'], reminder: ['A reminder', 'e.g. call them on Sundays'], question: ['A question', 'e.g. why does this move me?'] }, full3: 'Your universe has room for three new stars in this prototype.', lightsH: 'Lights', newLight: '+ New light', lightPh: 'Name this light', pickForms: 'Which forms? Pick one or more', customPh: 'Or name your own form', addForm: 'Add', lightIt: 'Light it', FN: { Notebook: 'Notebook', Library: 'Library', 'Photo wall': 'Photo wall', 'Sticky notes': 'Sticky notes', Reminders: 'Reminders', Links: 'Links' }, sampleStar: 'Sample content', backGal: '← Back to the galaxy', inGal: 'In 习', drifting: 'Drifting free', nL: (n) => n + (n === 1 ? ' light' : ' lights'), recs: 'records', lit: 'last lit', empty: 'Nothing here yet.', all: 'All', st: { Active: 'Active', Dormant: 'Dormant' } },
+  zh: { label: '75,000 颗星', name: 'Amber', tag: '我即宇宙。', hint: '移动光 · 点击走进去', galSub: '你正在学着做的事——用手，也用脑。', galNote: 'AI 形成 · 2026 年 12 月 · 每月重组', active: '活跃', dormant: '沉睡', drift: '自由漂浮', sample: '星系副标题为示例', back: '退后 · 看见自己', full: '打开完整宇宙 →', dustBtn: '飞鸟', dustTtl: '一只飞鸟', dustPh: '一句话、一个念头，什么都可以……', dustImg: '加一张图', dustRm: '移除', cancel: '取消', dustGo: '放飞', dustAi: '归巢时，AI 会建议它属于哪道光、哪种形式。由你决定。', dustDel: '扫走', close: '关闭', dustSort: '让它归巢', sortSoon: '归巢功能在完整宇宙里打开。', hintDust: '移动光 · 点击走进去 · 按 B 或双击放飞一个念头', newStar: '+ 新的星星', signIn: '登录', signOut: '退出', siT: '登录后编辑你的宇宙', siGo: '发送登录链接', siSent: '去邮箱打开链接（用这台设备）。', siErr: '链接没有发出，请重试。', notOwner: '已登录，但这个宇宙属于别人。', saving: '保存中…', saved: '已保存', saveErr: '未保存——检查网络', uploading: '上传中…', writeLaw: '写下它的法则', lawPh: '它的法则，按回车', today: '今天', yday: '昨天', daysAgo: (d) => d + ' 天前', weeksAgo: (w) => w + ' 周前', keptR: '会自动保存到你的宇宙。', delLight: '删除这道光', delStar: '删除这颗星', delYes: '删除', cfL: (n, r) => `删除光「${n}」和其中的 ${r} 条记录？删除后无法恢复。`, cfS: (n, l, r) => `删除星星「${n}」、它的 ${l} 道光和 ${r} 条记录？它的星球会从星系中消失。删除后无法恢复。`, addTo: (f) => '+ 添加到' + f, addAny: '+ 添加', quickL: '速记', quickPh: (f) => `给${f}写一句，按回车`, appliedPh: '用在了哪里（可选）', visMe: '只有我', visSky: '在星空中可见', delRec: '删除', saveRec: '保存 · 让它发光', newIn: '新建', editIn: '编辑', readIn: '阅读', ed: { ttlPh: '写下你学到的', bodyPh: '用自己的话说说——今天哪里开窍了？', attach: '+ 附件', dropN: '把 PDF、文档或图片拖到这里，或', choose: '选择文件', linkPh: '或粘贴链接，按回车', libDrop: '拖入 PDF、文档或图片', whyPh: '它为什么对你重要', photoDrop: '把照片拖到这里', photoSub: '可以一次拖多张', capPh: '写一句关于它的话', datL: '日期', stickyPh: '一个念头，短一点、松一点', colL: '颜色', remPh: '提醒我……', whenL: '什么时候', repL: '重复', rep: ['一次', '每周', '每月'], urlPh: 'https://', urlL: '链接', titlePh: '标题', notePh: '备注（可选）', textPh: '写点什么' }, kept: '原型中内容保存在这个浏览器里，文件只保留名字。', firstLight: '还没有光。点「+ 新的光」开始第一道。', bQ1: '这是一颗什么星？', bNamePh: '给它起个名字', bH1: '任何主题都可以。不用决定它属于哪里，它会自己找到星系。', bQ2: '给它二到四个词，它们会变成它的颜色。', bKwPh: '例如：天空 薄荷', bQ3: (n) => `每颗星球都有一条法则。${n} 的是什么？`, bH3: '以后可以改写，旧的法则会留在星球上。', bNew: '一颗新星', bDrift: '它暂时自由漂浮。当你用光填满它，它会被吸引到同类的星星身边。', bCont: '继续', bBorn: '让它诞生', bVisit: '去这颗星', bStay: '留在星系', kinds: { promise: ['一个承诺', '例如：每周一点点'], belief: ['一个信念', '例如：失败是手艺的一部分'], reminder: ['一个提醒', '例如：周日给他们打电话'], question: ['一个问题', '例如：为什么它会打动我？'] }, full3: '这个原型里，你的宇宙最多还能诞生三颗新星。', lightsH: '光', newLight: '+ 新的光', lightPh: '给这道光起个名字', pickForms: '选择形式，可多选', customPh: '或自己命名一种形式', addForm: '添加', lightIt: '点亮', FN: { Notebook: '笔记本', Library: '资料库', 'Photo wall': '照片墙', 'Sticky notes': '便签', Reminders: '提醒', Links: '链接' }, sampleStar: '示例内容', backGal: '← 回到星系', inGal: '在「习」中', drifting: '自由漂浮', nL: (n) => n + ' 道光', recs: '条记录', lit: '最近点亮', empty: '这里还什么都没有。', all: '全部', st: { Active: '活跃', Dormant: '沉睡' } }
+};
+let lang = 'en';
+const setLang = (l) => { document.documentElement.lang = l === 'zh' ? 'zh-Hans' : 'en'; for (const el of document.querySelectorAll('[data-t]')) { const v = T[l][el.dataset.t]; if (typeof v === 'string') el.textContent = v; } for (const el of document.querySelectorAll('[data-tp]')) el.placeholder = T[l][el.dataset.tp]; lang = l; renderDust(); renderLabels(); if (view === 'star') renderStar(); for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l)); };
+for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', (e) => { e.stopPropagation(); setLang(b.dataset.l); });
+
+/* ---------- loader ring ---------- */
+ring.innerHTML = Array.from({ length: 96 }, (_, i) => { const a = i / 96 * Math.PI * 2 - Math.PI / 2; return `<circle cx="${(92 * Math.cos(a)).toFixed(2)}" cy="${(92 * Math.sin(a)).toFixed(2)}" r="1.6"/>`; }).join('');
+const dots96 = [...ring.querySelectorAll('circle')];
+const setProgress = (p) => { const v = Math.round(p * 100); countEl.textContent = String(v).padStart(3, '0'); loaderEl.setAttribute('aria-valuenow', v); dots96.forEach((c, i) => i / 96 < p ? c.setAttribute('data-on', '') : c.removeAttribute('data-on')); };
+
+/* ---------- the figure, as a signed distance field (model units, y up, facing +z) ---------- */
+const ell = (x, y, z, cx, cy, cz, rx, ry, rz) => { const a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz, k0 = Math.hypot(a, b, c), k1 = Math.hypot(a / rx, b / ry, c / rz); return k0 * (k0 - 1) / (k1 || 1e-6); };
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const cap = (x, y, z, ay, by, r) => { const t = Math.max(0, Math.min(1, (y - ay) / (by - ay))); return Math.hypot(x, y - (ay + (by - ay) * t), z) - r; };
+const rbox = (x, y, z, cx, cy, cz, hx, hy, hz, r) => { const qx = Math.abs(x - cx) - hx, qy = Math.abs(y - cy) - hy, qz = Math.abs(z - cz) - hz; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r; };
+const capXY = (x, y, z, ax, ay, bx, by, r, zs) => { const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy))); return Math.hypot(px - dx * t, py - dy * t, z * zs) - r; };
+function body(x, y, z) {
+  let h = ell(x, y, z, 0, .55, .02, .27, .35, .31);
+  h = smin(h, ell(x, y, z, 0, .37, .08, .19, .18, .21), .1);
+  h = smin(h, ell(x, y, z, 0, .47, .315, .034, .06, .05), .03);
+  const nk = capXY(x, y, z + .03 - (y - .1) * .12, 0, -.14, 0, .33, .131 - (y - .1) * .042, 1.05);
+  const ax = Math.abs(x) / 1.2, xw = x / 1.2;
+  const sh = capXY(ax, y, z, .08, -.1, .48, -.21, .105, .8);      /* neck slope into the shoulder */
+  const arm = capXY(ax, y, z, .555, -.34, .6, -1.52, .1, .9);       /* upper arm */
+  const tor = rbox(xw, y, z, 0, -.99, 0, .33, .7, .14, .11);        /* torso */
+  const trunk = smin(smin(smin(smin(sh, ell(ax, y, z, .53, -.29, 0, .12, .15, .115), .1), arm, .1), tor, .09), nk, .13);
+  return smin(h, trunk, .025);
+}
+const hline = (x) => .64 - .62 * x - .3 * x * x;                 /* bangs: high on the left, sweeping down to the right */
+function hair(x, y, z) {
+  let v = smin(ell(x, y, z, 0, .62, -.01, .31, .38, .385), ell(x, y, z, 0, .37, -.05, .335, .42, .33), .1);
+  v = Math.max(v, .07 - y);                                           /* short bob, ends at the jaw */
+  const zc = .1 - Math.min(1, Math.max(0, (.3 - y) * 8)) * 1.2;           /* below the chin the opening goes right through: the neck shows */
+  return Math.max(v, -Math.max(y - hline(x), Math.abs(x) - .26, zc - z));
+}
+const sdf = (x, y, z) => Math.min(body(x, y, z), hair(x, y, z));
+const grad = (x, y, z) => { const e = .002, gx = sdf(x + e, y, z) - sdf(x - e, y, z), gy = sdf(x, y + e, z) - sdf(x, y - e, z), gz = sdf(x, y, z + e) - sdf(x, y, z - e), l = Math.hypot(gx, gy, gz) || 1; return [gx / l, gy / l, gz / l]; };
+
+const S = 3.19, OY = -1.17; /* model → world */
+const LDIRS = [[.45, .5, .74], [-.62, .18, .76], [.12, -.62, .78], [.8, -.15, .58], [-.35, -.55, .76], [-.2, .78, .6]];
+const PLANETS = [
+  { name: 'Design', at: [-.2, -.16], color: '#9FC2D9', home: [-1.05, .05, .7], r: .62, glow: 1 },
+  { name: 'Pottery', at: [.24, -.19], color: '#E39A4C', home: [.95, -.55, .45], r: .42, glow: .45 },
+  { name: 'Investment', at: [.19, .78], color: '#B7D9A8', home: [1.7, 1.05, -.6], r: .3, glow: .75 }
+];
+PLANETS.forEach(p => p.n = PLANET_N);
+[{ at: [-.02, -.1], home: [-2.35, 1.0, -.2], r: .3 }, { at: [-.34, -.22], home: [2.55, -1.25, .1], r: .28 }, { at: [.35, -.16], home: [-.25, -1.3, .45], r: .26 }]
+  .forEach(sp => PLANETS.push({ name: '', color: '#C9D1D6', glow: .6, n: 3000, spare: true, ...sp }));
+
+
+/* sample content for the prototype */
+const STARS = [
+  { law: 'A little every week.', status: 'Active', records: 42, lit: '2 days ago', gal: true, lights: [
+    { name: 'Design with AI', forms: ['Notebook', 'Library', 'Photo wall'], recs: [['Prompting for layout grids', 'Notebook', 'Dec 8'], ['Figma AI plugin notes.pdf', 'Library', 'Dec 5'], ['Moodboard: soft brutalism', 'Photo wall', 'Nov 30'], ['What AI is bad at in UX', 'Notebook', 'Nov 22']] },
+    { name: 'Typography', forms: ['Notebook', 'Library'], recs: [['Pairing a serif with a grotesk', 'Notebook', 'Nov 18'], ['Thinking with Type.pdf', 'Library', 'Nov 2']] },
+    { name: 'Colour', forms: ['Notebook', 'Photo wall'], recs: [['Night palettes that stay readable', 'Notebook', 'Oct 27']] } ] },
+  { law: 'Centre before you shape.', status: 'Dormant', records: 11, lit: '5 weeks ago', gal: true, lights: [
+    { name: 'Glazes', forms: ['Photo wall', 'Notebook'], recs: [['Celadon test tiles, cone 6', 'Photo wall', 'Nov 3'], ['Why the glaze crawled', 'Notebook', 'Oct 29']] } ] },
+  { law: 'Time in the market, not timing it.', status: 'Active', records: 17, lit: 'yesterday', gal: false, lights: [
+    { name: 'Index funds', forms: ['Notebook'], recs: [['Expense ratios, compared', 'Notebook', 'Dec 9']] },
+    { name: 'Reading list', forms: ['Library'], recs: [['The Psychology of Money', 'Library', 'Nov 20']] } ] }
+];
+STARS.forEach(st => st.lights.forEach(l => { l.recs = l.recs.map((r, i) => ({ id: 's' + i + Math.random().toString(36).slice(2, 6), title: r[0], form: r[1], date: r[2], sample: true })); }));
+const UKEY = 'amber-universe-v1';
+/* ---------- storage: Supabase when config.js is filled in, this browser otherwise ---------- */
+const CFG = window.UNIVERSE_CONFIG || {};
+const REMOTE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+let sb = null, uid = null, owner = !REMOTE, signedEmail = '', remoteBirds = null;
+const SEED = [
+  { law: '', gal: true, lights: [{ name: 'Design with AI', forms: ['Notebook', 'Library', 'Photo wall'], recs: [] }] },
+  { law: '', gal: true, lights: [] },
+  { law: '', gal: false, lights: [] }
+];
+const setStars = (arr) => { STARS.length = 0; (arr || []).forEach((st, k) => { STARS[k] = st || null; }); };
+if (REMOTE) {
+  try {
+    const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
+    sb = mod.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) { uid = session.user.id; signedEmail = (session.user.email || '').toLowerCase(); owner = !CFG.ownerEmail || signedEmail === CFG.ownerEmail.toLowerCase(); }
+    if (owner) {
+      const { data, error } = await sb.from('universe').select('data').eq('owner', uid).maybeSingle();
+      if (error) throw error;
+      if (data && data.data && Array.isArray(data.data.stars)) { setStars(data.data.stars); remoteBirds = data.data.birds || []; }
+      else { setStars(JSON.parse(JSON.stringify(SEED))); remoteBirds = []; }
+    } else {
+      const { data } = await sb.from('public_view').select('data').eq('id', 1).maybeSingle();
+      setStars(data && data.data && Array.isArray(data.data.stars) ? data.data.stars : []);
+    }
+  } catch (e) { console.warn('Supabase unavailable', e); setStars([]); owner = false; }
+} else {
+  let savedU = null; try { savedU = JSON.parse(localStorage.getItem(UKEY) || 'null'); } catch (e) { savedU = null; }
+  if (savedU && Array.isArray(savedU.stars)) savedU.stars.forEach((st, k) => { STARS[k] = st || null; });
+}
+page.dataset.role = owner ? 'owner' : 'visitor';
+const pcount = (n, k) => Math.min(1, (700 + 1100 * n) / PLANETS[k].n);
+const occ = new Float32Array(TOTAL).fill(1), pos = new Float32Array(TOTAL * 3), nrm = new Float32Array(TOTAL * 3), star = new Float32Array(TOTAL * 3), rnd = new Float32Array(TOTAL), part = new Float32Array(TOTAL), shade = new Float32Array(TOTAL);
+const R = Math.random;
+
+async function build() {
+  const bodyN = TOTAL - PLANETS.reduce((a, p) => a + p.n, 0) - STRANDS * PER; let n = 0, frame = performance.now(); const roots = [];
+  while (n < bodyN) {
+    let x = (R() * 2 - 1) * .9, y = -.35 + R() * 1.4, z = (R() * 2 - 1) * .4;
+    const d = sdf(x, y, z);
+    if (Math.abs(d) > .03) continue;
+    const g = grad(x, y, z); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
+    if (y < -.33 || (y < -.24 && R() < (-.24 - y) / .09)) continue;
+    const isHair = hair(x, y, z) < body(x, y, z) + .002;
+    if (isHair && g[1] < -.85) continue;
+    const ax = Math.abs(x); let tag = isHair ? 1 : 0, sh = 0;
+    if (isHair) {
+      if (z > .1 && y > .45) sh = Math.sin((x * .62 + y) * 90 + Math.sin(x * 20) * .5) * .8 + .55 + (R() - .5) * .35;
+      else sh = Math.sin(Math.atan2(x, z) * 34 + y * 9 + Math.sin(y * 22) * .7) * .8 + (R() - .5) * .4;
+      if (Math.abs(.65 * (y - .88) - .76 * (z - .25)) < .022 && ax < .34) { tag = 4; sh = 0; x += g[0] * .01; y += g[1] * .01; z += g[2] * .01; }
+    } else if (y < .01 && ax < .75) {
+      const aw = ax / 1.2, front = z >= -.02, neckY = front ? -.36 + 1.9 * aw * aw : -.52 + 1.4 * aw * aw, armX = .39 - (y > -.42 ? (y + .42) * .5 : 0);
+      if (y > .16 && y < .32 && z > -.06 && ax < .14) sh = -Math.min(1, (y - .16) / .1);
+      if (Math.abs(aw - .23) < .025 && y > neckY - .03) tag = 3;
+      else if (y < neckY && aw < armX) { tag = 2; sh = Math.abs(y - neckY) < .02 ? 1 : 0; }
+    }
+    let ao = 0; for (let q = 1; q <= 5; q++) { const o = q * .035; ao += (o - sdf(x + g[0] * o, y + g[1] * o, z + g[2] * o)) / Math.pow(2, q); }
+    ao = Math.max(0, Math.min(1, 1 - ao * 3.2));
+    const cb = !isHair && z > 0 ? Math.exp(-Math.pow((y - (-.1 - .25 * Math.abs(x) + .5 * x * x)) / .026, 2)) * Math.max(0, 1 - Math.abs(Math.abs(x) - .2) / .17) : 0;
+    occ[n] = ao * ao + cb * 1.1;
+    const i = n * 3, wx = x * S, wy = y * S + OY, wz = z * S;
+    pos[i] = wx; pos[i + 1] = wy; pos[i + 2] = wz; nrm[i] = g[0]; nrm[i + 1] = g[1]; nrm[i + 2] = g[2];
+    const r1 = R(), r2 = R(), r3 = R();
+    star[i] = wx * 4.2 + (r1 - .5) * 4; star[i + 1] = (wy + .15) * 3.2 - .15 + (r2 - .5) * 3; star[i + 2] = -1.5 - r3 * r3 * 10;
+    if (tag === 1 && y > .3 && (Math.abs(x) > .25 || y > .82) && roots.length < 6000) roots.push(n);
+    rnd[n] = R(); part[n] = tag; shade[n] = sh; n++;
+    if ((n & 1023) === 0 && performance.now() - frame > 14) { setProgress(.97 * n / TOTAL); await new Promise(requestAnimationFrame); frame = performance.now(); }
+  }
+  for (let k = 0; k < STRANDS; k++) {
+    const ri = roots[Math.floor(R() * roots.length)] * 3, rx0 = pos[ri], ry0 = pos[ri + 1], rz0 = pos[ri + 2];
+    let dx = nrm[ri] * 1.1 + Math.sign(nrm[ri]) * .3, dy = nrm[ri + 1] + .55 + (R() - .5) * .4, dz = nrm[ri + 2] * .8 - .1, dl = Math.hypot(dx, dy, dz); dx /= dl; dy /= dl; dz /= dl;
+    let sx = -dy, sy = dx, sl = Math.hypot(sx, sy) || 1; sx /= sl; sy /= sl; const sg = R() < .5 ? -1 : 1;
+    const L = (.05 + Math.pow(R(), 1.5) * .16) * S, curl = (.45 + R() * .8) * sg, seed = R();
+    for (let j = 0; j < PER; j++, n++) {
+      const t = (j + R() * .6) / PER, i = n * 3, bend = curl * L * t * t;
+      pos[i] = rx0 + dx * L * t + sx * bend + (R() - .5) * .004; pos[i + 1] = ry0 + dy * L * t + sy * bend - .25 * L * t * t * t + (R() - .5) * .004; pos[i + 2] = rz0 + dz * L * t;
+      nrm[i] = nrm[ri]; nrm[i + 1] = nrm[ri + 1]; nrm[i + 2] = nrm[ri + 2];
+      star[i] = (R() - .5) * 12; star[i + 1] = (R() - .5) * 8; star[i + 2] = -2 - R() * 9;
+      rnd[n] = seed * .999 + j * 1e-5; part[n] = 1.25; shade[n] = t; occ[n] = 1;
+    }
+  }
+  PLANETS.forEach((p, k) => {
+    let z = .7; while (z > -.4 && sdf(p.at[0], p.at[1], z) > 0) z -= .004;
+    const c = [p.at[0] * S, p.at[1] * S + OY, (z + .035) * S];
+    for (let j = 0; j < p.n; j++, n++) {
+      const i = n * 3; let u, v, w, l; do { u = R() * 2 - 1; v = R() * 2 - 1; w = R() * 2 - 1; l = u * u + v * v + w * w; } while (l > 1 || l < 1e-4);
+      const rr = Math.pow(R(), 1.6) * .13 * p.r / .62, il = 1 / Math.sqrt(l);
+      pos[i] = c[0] + u * il * rr; pos[i + 1] = c[1] + v * il * rr; pos[i + 2] = c[2] + w * il * rr;
+      nrm[i] = u * il; nrm[i + 1] = v * il; nrm[i + 2] = w * il;
+      const sr = p.r * (.97 + R() * .05); star[i] = u * il * sr; star[i + 1] = v * il * sr; star[i + 2] = w * il * sr;
+      rnd[n] = R(); part[n] = 5 + k; shade[n] = j / p.n;
+    }
+  });
+  setProgress(1);
+}
+
+/* ---------- GL ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const dpr = Math.min(devicePixelRatio, 2); renderer.setPixelRatio(dpr); renderer.setClearColor(0x050607); stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 100), target = new THREE.Vector3(0, -.15, 0);
+const col = (h) => new THREE.Color(h);
+const U = { uTime: { value: 0 }, uAssemble: { value: reduce ? 1 : 0 }, uZoom: { value: 0 }, uSize: { value: 26 * dpr }, uShine: { value: 99 }, uHead: { value: new THREE.Vector2() },
+  uLight: { value: new THREE.Vector3(-1.4, 1.2, 1.6) }, uWind: { value: new THREE.Vector2() }, uRingC: { value: new THREE.Vector3(0, -.15, 0) }, uRingR: { value: 1 }, uInk: { value: col('#C9D1D6') }, uCream: { value: col('#F5EFE4') },
+  uPC: { value: PLANETS.map(p => col(p.color)) }, uPP: { value: PLANETS.map(p => new THREE.Vector3(...p.home)) }, uPG: { value: PLANETS.map(p => p.glow) },
+  uFocus: { value: 0 }, uFK: { value: -1 }, uFC: { value: new THREE.Vector3(-1.25, -.2, .3) }, uFR: { value: 1.45 },
+  uLD: { value: LDIRS.map(d => new THREE.Vector3(...d).normalize()) }, uLN: { value: 0 }, uLS: { value: 0 },
+  uPN: { value: PLANETS.map(() => 0) }, uPR: { value: PLANETS.map(p => p.r) } };
+
+const vert = `
+attribute vec3 aStar; attribute float aRand, aPart, aShade, aOcc;
+uniform float uTime, uAssemble, uZoom, uSize, uShine, uRingR; uniform vec2 uHead, uWind; uniform vec3 uLight, uRingC, uInk, uCream; uniform vec3 uPC[6]; uniform vec3 uPP[6]; uniform float uPG[6]; uniform float uFocus, uFK, uFR, uLN, uLS; uniform vec3 uFC; uniform vec3 uLD[6]; uniform float uPN[6]; uniform float uPR[6];
+varying vec3 vCol; varying float vA;
+mat3 rotY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
+mat3 rotX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
+float ease(float t){return t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;}
+void main(){
+  bool planet = aPart > 4.5; int k = int(aPart - 5. + .5);
+  vec3 pc = uPC[0], pp = uPP[0]; float pg = uPG[0], pcnt = uPN[0], pr = uPR[0];
+  for (int i = 1; i < 6; i++) { if (i == k) { pc = uPC[i]; pp = uPP[i]; pg = uPG[i]; pcnt = uPN[i]; pr = uPR[i]; } }
+  vec3 home = position, n = normal;
+  float strand = step(1.1, aPart) * step(aPart, 1.4), st = aShade * strand, sd = fract(aRand * 7.31) * 6.28;
+  if (strand > .5) {
+    float sway = st * st;
+    home += vec3(sin(uTime * 1.1 + sd) * .05 + uWind.x * .5, sin(uTime * .8 + sd * 1.7) * .035 + uWind.y * .3 + abs(uWind.x) * .12, cos(uTime * .9 + sd) * .03) * sway;
+  }
+  float head = smoothstep(-1.1, -.3, home.y);
+  mat3 Rm = rotY(uHead.x * (.25 + .75 * head)) * rotX(uHead.y * head);
+  vec3 piv = vec3(0., -.7, 0.); home = Rm * (home - piv) + piv; n = Rm * n;
+  home += n * sin(uTime * 1.4 + aRand * 60.) * .006;
+  float r2 = fract(sin(aRand * 91.7) * 43758.5453);
+  float e = ease(clamp((uAssemble - aRand * .45) / .55, 0., 1.));
+  float ang = aRand * 6.2831853;
+  vec3 start = uRingC + vec3(sin(ang), cos(ang), 0.) * uRingR * (1. + (r2 - .5) * .06);
+  vec3 p = mix(start, home, e) + vec3(sin(aRand * 40. + uTime * .3), cos(aRand * 31.), .9 + r2 * 1.4) * sin(e * 3.14159) * .45;
+  float z = ease(clamp((uZoom - r2 * .25) / .75, 0., 1.));
+  mat3 spin = rotY(uTime * .1 + float(k));
+  vec3 sp = planet ? pp + spin * aStar : aStar;
+  p = mix(p, sp, z) + vec3(0., 0., 2.2) * sin(z * 3.14159) * r2 * (planet ? .15 : 1.);
+  if (planet) n = normalize(mix(n, normalize(spin * aStar), z));
+  float vis = 1., fz = 0., fade = 1., pat = 0., sel = 0.; bool foc = false;
+  if (planet) {
+    vis = 1. - smoothstep(pcnt - .03, pcnt, aShade);
+    foc = abs(float(k) - uFK) < .5;
+    if (foc) { fz = ease(clamp((uFocus - r2 * .3) / .7, 0., 1.)); p = mix(p, uFC + spin * aStar * (uFR / pr), fz); }
+    else { p += normalize(pp - uFC) * uFocus * 5.; fade = 1. - uFocus * .95; }
+  } else { fade = 1. - uFocus * .35; }
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  vec3 toL = uLight - p; float lit = max(dot(n, normalize(toL)), 0.) / (1. + dot(toL, toL) * .32);
+  float key = max(dot(n, normalize(vec3(-.5, .6, .7))), 0.);
+  float facing = normalize(normalMatrix * n).z, rim = pow(1. - abs(facing), 3.);
+  float b = .24 + key * .3 + lit * 1.5 + rim * .55;
+  b *= mix(.16, 1., smoothstep(-.35, .3, facing));
+  float fab = step(1.5, aPart) * step(aPart, 2.5), strap = step(2.5, aPart) * step(aPart, 3.5), hb = step(3.5, aPart) * step(aPart, 4.5);
+  if (aPart > .5 && aPart < 1.5 && strand < .5) b *= 1.1 + aShade * .65;
+  b = mix(b, (.95 + lit * 1.8 + key * .4) * (1. - st * .45), strand);
+  b *= 1. + fab * aShade * .5 + strap * .45 + hb * .5;
+  b *= planet || strand > .5 ? 1. : mix(.15, 1.25, clamp(aOcc, 0., 1.8));
+  float band = home.y - home.x * .5 - uShine, shine = exp(-band * band * 4.) * (1. - z);
+  vec3 c = uInk;
+  if (!planet) {
+    float skin = step(aPart, .5), zf = 1. - z;
+    b *= 1. + skin * aShade * .5 * zf;
+    c = mix(c, uCream * vec3(1., .86, .78), skin * .7 * zf);
+    c = mix(c, vec3(.5, .72, .88), fab * .85 * zf);
+    c = mix(c, uCream, strap * .8 * zf);
+    c = mix(c, vec3(.98, .7, .55), hb * .9 * zf);
+    b *= 1. - skin * .12 * zf;
+  }
+  if (planet) {
+    float knot = (1.4 + .5 * sin(uTime * 2. + aRand * 20.)) * (.5 + pg * .6);
+    float globe = (.28 + key * .5 + lit * 1.3 + rim * (.3 + pg * .6)) * (.55 + pg * .55);
+    b = mix(knot, globe, z); c = mix(mix(pc, uCream, .25), pc, z);
+    if (foc) {
+      vec3 dl = normalize(aStar);
+      for (int i = 0; i < 6; i++) { if (float(i) < uLN) { float pa = smoothstep(.87, .975, dot(dl, uLD[i])); pat = max(pat, pa); if (abs(float(i) - uLS) < .5) sel = max(sel, pa); } }
+      b = mix(b, b * 1.35 + pat * 1.6 + sel * 2.2, fz); c = mix(c, mix(c, uCream, pat * .5 + sel * .3), fz);
+    }
+  } else {
+    float tw = (.25 + .6 * r2) * (.55 + .45 * sin(uTime * (1. + r2 * 3.) + aRand * 50.));
+    b = mix(b, tw, z);
+  }
+  b *= .7 + r2 * .5; b += shine * 1.3;
+  c = mix(c, uCream, shine * .6);
+  vA = mix(.75, 1., e) * vis * fade; vCol = c * b;
+  float sz = uSize * (.45 + r2 * r2 * 1.3) * (1. + shine * .6) * mix(.75, 1.1, smoothstep(-.2, .6, facing));
+  sz *= 1. + (strap + hb) * .2 - strand * .12;
+  sz *= vis * (1. + fz * (.85 + pat * .9 + sel * .6));
+  sz *= planet ? mix(.55, .8, z) : mix(1., .6, z);
+  gl_PointSize = sz / -mv.z; gl_Position = projectionMatrix * mv;
+}`;
+const frag = `varying vec3 vCol; varying float vA;
+void main(){ vec2 q = gl_PointCoord - .5; float r = length(q); if (r > .5) discard; float a = exp(-16. * r * r) * vA; gl_FragColor = vec4(vCol * a, 1.); }`;
+
+const light = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)),
+  new THREE.ShaderMaterial({ uniforms: { uOn: { value: 0 }, uP: U.uLight, uDpr: { value: dpr } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uOn, uDpr; uniform vec3 uP; void main(){ vec4 mv = modelViewMatrix * vec4(uP, 1.); gl_PointSize = 240. * uDpr * uOn / -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uOn; void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = smoothstep(.14, .08, r) + exp(-4. * r) * .45 + exp(-12. * r) * .7; gl_FragColor = vec4(vec3(1., .96, .9) * a * uOn, 1.); }` }));
+light.frustumCulled = false; scene.add(light);
+
+const DN = 900, dp = new Float32Array(DN * 3), dr = new Float32Array(DN);
+for (let i = 0; i < DN; i++) { dp[i * 3] = (R() * 2 - 1) * 9; dp[i * 3 + 1] = (R() * 2 - 1) * 6; dp[i * 3 + 2] = -6 + R() * 8; dr[i] = R(); }
+const dustU = { uTime: U.uTime, uOn: { value: reduce ? 1 : 0 }, uInk: U.uInk, uDpr: { value: dpr } };
+const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dp, 3)).setAttribute('aRand', new THREE.BufferAttribute(dr, 1)),
+  new THREE.ShaderMaterial({ uniforms: dustU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float aRand; uniform float uTime, uOn, uDpr; varying float vB;
+      void main(){ vec3 p = position; p.y = mod(p.y + 6. + uTime * (.03 + aRand * .05), 12.) - 6.; p.x += sin(uTime * .2 + aRand * 40.) * .15;
+      vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = 22. * uDpr * (.5 + aRand) / -mv.z; vB = (.1 + aRand * .18) * uOn; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uInk; varying float vB; void main(){ vec2 q = gl_PointCoord - .5; float r = length(q); if (r > .5) discard; gl_FragColor = vec4(uInk * vB * exp(-16. * r * r), 1.); }` }));
+dust.frustumCulled = false; scene.add(dust);
+
+let pxWorld = .01;
+function resize() {
+  const w = innerWidth, h = innerHeight, t15 = Math.tan(15 * Math.PI / 180);
+  const dist = Math.max(2.35 / t15, 1.7 / (t15 * (w / h)));
+  camera.aspect = w / h; camera.position.set(0, -.15, dist); camera.lookAt(target); camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); pxWorld = 2 * dist * t15 / h; U.uRingR.value = 92 * pxWorld;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- pointer, rocket, step inside ---------- */
+const rocket = document.querySelector('.rocket'), ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -2.6);
+const lightT = new THREE.Vector3(), headT = new THREE.Vector2(); let lastMove = -9, hasPointer = false, rx = 0, ry = 0, rang = 0;
+page.addEventListener('pointermove', (e) => {
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); hasPointer = true; lastMove = clock.elapsedTime;
+  const dx = e.clientX - rx, dy = e.clientY - ry; if (Math.abs(dx) + Math.abs(dy) > 2) { let d = Math.atan2(dy, dx) * 180 / Math.PI - rang; d = ((d + 540) % 360) - 180; rang += d * .5; }
+  rx = e.clientX; ry = e.clientY; rocket.style.transform = `translate(${rx}px,${ry}px) rotate(${rang}deg)`; rocket.classList.add('on');
+});
+page.addEventListener('pointerleave', () => { hasPointer = false; rocket.classList.remove('on'); });
+let view = 'me', zoomT = 0, ready = false;
+let focusK = -1, selL = 0, selF = 'all';
+const go = (v, k) => {
+  if (!ready) return;
+  if (v === 'star') { focusK = k; selL = 0; selF = 'all'; U.uFK.value = k; U.uLS.value = 0; renderStar(); buildLL(); }
+  if (v === view) return; view = v; page.dataset.view = v;
+};
+let clickT = 0;
+const UI = 'a,button,label,input,textarea,.dbox,.mote,.birth,.ed,.starp';
+page.addEventListener('click', (e) => {
+  if (e.target.closest(UI) || anyOpen()) return; clearTimeout(clickT);
+  const cx = e.clientX, cy = e.clientY;
+  clickT = setTimeout(() => { if (view === 'me') go('sky'); else if (view === 'sky') { const k = hitPlanet(cx, cy); if (k >= 0) go('star', k); } }, 260);
+});
+page.addEventListener('dblclick', (e) => { if (e.target.closest(UI)) return; clearTimeout(clickT); openBox(e.clientX, e.clientY); });
+
+/* ---------- specks: anytime, anywhere ---------- */
+const KEY = 'amber-dust-v1', motesEl = document.querySelector('.motes'), peek = document.querySelector('.peek');
+const box = document.querySelector('form.dbox'), ta = box.querySelector('textarea'), pic = box.querySelector('.pic'), picImg = pic.querySelector('img'), file = box.querySelector('input[type=file]'), goBtn = box.querySelector('.p');
+const viewBox = document.querySelector('.dbox.view');
+let specks = []; if (REMOTE) specks = owner ? (remoteBirds || []) : []; else { try { specks = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(specks)) specks = []; } catch (e) { specks = []; } }
+const save = () => { if (REMOTE) { saveU(); return; } try { localStorage.setItem(KEY, JSON.stringify(specks)); } catch (e) {} };
+let at = null, img = '', openId = null, justBorn = null;
+const anyOpen = () => box.classList.contains('on') || viewBox.classList.contains('on');
+const place = (el, x, y) => { const w = Math.min(380, innerWidth - 32); el.style.left = Math.max(16, Math.min(innerWidth - w - 16, x + 18)) + 'px'; el.style.top = Math.max(16, Math.min(innerHeight - 300, y - 40)) + 'px'; };
+function openBox(x, y) {
+  if (!ready || !owner) return; closeView();
+  at = { x: (x ?? (rx || innerWidth * .5 + (Math.random() - .5) * 400)) / innerWidth, y: (y ?? (ry || innerHeight * .45 + (Math.random() - .5) * 300)) / innerHeight };
+  place(box, at.x * innerWidth, at.y * innerHeight); box.classList.add('on'); ta.value = ''; setImg(''); ta.focus();
+}
+const closeBox = () => box.classList.remove('on');
+const closeView = () => { viewBox.classList.remove('on'); openId = null; };
+const valid = () => { goBtn.disabled = !(ta.value.trim() || img); };
+function setImg(src) { img = src; picImg.src = src || ''; pic.classList.toggle('on', !!src); valid(); }
+function readImg(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); setImg(c.toDataURL('image/jpeg', .82)); }; im.src = r.result; }; r.readAsDataURL(f);
+}
+ta.addEventListener('input', valid);
+ta.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); readImg(f); } });
+ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !goBtn.disabled) box.requestSubmit(); });
+file.addEventListener('change', () => { readImg(file.files[0]); file.value = ''; });
+pic.querySelector('button').addEventListener('click', () => setImg(''));
+box.querySelector('.x').addEventListener('click', closeBox);
+box.addEventListener('submit', async (e) => {
+  e.preventDefault(); if (goBtn.disabled) return;
+  if (img && img.startsWith('data:') && REMOTE) { goBtn.disabled = true; const u = await upload(await dataBlob(img), 'bird.jpg'); if (u) img = u; }
+  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: ta.value.trim(), img, x: at.x, y: at.y, at: new Date().toISOString(), seen: view };
+  specks.push(d); save(); justBorn = d.id; closeBox(); renderDust();
+});
+document.querySelector('.dustbtn').addEventListener('click', (e) => { e.stopPropagation(); openBox(); });
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input,textarea')) { if (e.key === 'Escape') { closeBox(); } return; }
+  if (e.key === 'Escape') { if (birth.classList.contains('on')) { closeBirth(); return; } if (anyOpen()) { closeBox(); closeView(); } else if (view === 'star') go('sky'); else if (view === 'sky') go('me'); return; }
+  if ((e.key === 'b' || e.key === 'B') && !e.metaKey && !e.ctrlKey && !e.altKey && !anyOpen()) { e.preventDefault(); openBox(); }
+});
+page.addEventListener('dragover', (e) => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')) { e.preventDefault(); page.classList.add('drag'); } });
+page.addEventListener('dragleave', (e) => { if (e.target === page || !page.contains(e.relatedTarget)) page.classList.remove('drag'); });
+page.addEventListener('drop', (e) => { e.preventDefault(); page.classList.remove('drag'); if (e.target.closest('.ed') || !owner) return; const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (!f) return; openBox(e.clientX, e.clientY); readImg(f); });
+const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+const live = new Map();
+function birdLook(seedStr) {
+  let h = 0; for (const c of seedStr) h = (h * 31 + c.charCodeAt(0)) | 0;
+  const rr = () => { h = (h * 1103515245 + 12345) | 0; return ((h >>> 8) & 0xffff) / 0xffff; };
+  return { col: `hsl(${Math.round(rr() * 360)} ${Math.round(50 + rr() * 25)}% ${Math.round(75 + rr() * 10)}%)`, a1: (rr() - .5) * 20, a2: (rr() - .5) * 20, r: (rr() - .5) * 16, sc: .85 + rr() * .35, fp: (1.6 + rr() * 1.4).toFixed(2) + 's', fd: (-rr() * 2).toFixed(2) + 's' };
+}
+const NS = 'http://www.w3.org/2000/svg';
+function birdSvg(L) {
+  const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '8 -2 100 92'); sv.setAttribute('aria-hidden', 'true'); sv.style.color = L.col;
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('filter', 'url(#crayon)'); g.setAttribute('transform', `rotate(${L.r.toFixed(1)} 60 45)`);
+  const part = (id, hatch, rot, cx, cy, cls) => { const o = document.createElementNS(NS, 'g'); if (rot != null) o.setAttribute('transform', `rotate(${rot.toFixed(1)} ${cx} ${cy})`); const f = document.createElementNS(NS, 'g'); if (cls) f.setAttribute('class', cls);
+    for (const fill of ['currentColor', `url(#${hatch})`]) { const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#' + id); u.setAttribute('fill', fill); f.append(u); } o.append(f); return o; };
+  const bel = document.createElementNS(NS, 'use'); bel.setAttribute('href', '#bel'); bel.setAttribute('fill', 'url(#belly)');
+  g.append(part('wu', 'hu', L.a1, 80, 38, 'fl'), part('bd', 'hb'), bel, part('wl', 'hl', L.a2, 82, 47, 'fl2'));
+  sv.append(g); return sv;
+}
+function renderDust() {
+  const keep = new Set(specks.map(d => d.id));
+  for (const [id, m] of live) if (!keep.has(id)) { m.el.remove(); live.delete(id); }
+  specks.forEach((d, i) => {
+    let m = live.get(d.id);
+    if (!m) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mote' + (d.id === justBorn ? ' born' : '');
+      const L = birdLook(d.id), sv = birdSvg(L); b.style.setProperty('--fp', L.fp); b.style.setProperty('--fd', L.fd); b.append(sv);
+      m = { el: b, sv, sc: L.sc, d, x: d.x * innerWidth, y: d.y * innerHeight, vx: 0, vy: 0, ph: Math.random() * 100, th: Math.random() * 6.28, sp: 16 + Math.random() * 18, face: 1, tilt: 0, drag: null };
+      b.addEventListener('pointerdown', (e) => { e.stopPropagation(); b.setPointerCapture(e.pointerId); m.drag = { ox: e.clientX - m.x, oy: e.clientY - m.y, sx: e.clientX, sy: e.clientY, moved: false, lx: e.clientX, ly: e.clientY, lt: performance.now() }; b.classList.add('grab'); peek.classList.remove('on'); });
+      b.addEventListener('pointermove', (e) => { const g = m.drag; if (!g) return; if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > 4) g.moved = true; const now = performance.now(), dt = Math.max(1, now - g.lt) / 1000; m.vx = m.vx * .5 + (e.clientX - g.lx) / dt * .5; m.vy = m.vy * .5 + (e.clientY - g.ly) / dt * .5; g.lx = e.clientX; g.ly = e.clientY; g.lt = now; m.x = e.clientX - g.ox; m.y = e.clientY - g.oy; });
+      const end = (e) => { const g = m.drag; if (!g) return; m.drag = null; b.classList.remove('grab'); if (!g.moved) { m.vx = m.vy = 0; showDust(d, e.clientX, e.clientY); } else { m.vx = Math.max(-900, Math.min(900, m.vx)); m.vy = Math.max(-900, Math.min(900, m.vy)); persist(); } };
+      b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+      b.addEventListener('click', (e) => e.stopPropagation());
+      b.addEventListener('mouseenter', () => { if (m.drag) return; peek.replaceChildren(); if (d.img) { const im = new Image(); im.src = d.img; peek.append(im); } if (d.text) peek.append(document.createTextNode(d.text.length > 90 ? d.text.slice(0, 90) + '…' : d.text)); peek.style.left = Math.min(innerWidth - 256, m.x + 22) + 'px'; peek.style.top = Math.max(12, m.y - 20) + 'px'; peek.classList.add('on'); });
+      b.addEventListener('mouseleave', () => peek.classList.remove('on'));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showDust(d, m.x, m.y); } });
+      motesEl.append(b); live.set(d.id, m);
+    }
+    m.el.setAttribute('aria-label', (lang === 'zh' ? '飞鸟：' : 'Bird: ') + (d.text || (lang === 'zh' ? '一张图' : 'an image')).slice(0, 60));
+  });
+  justBorn = null;
+}
+let saveT = 0;
+function persist() { for (const m of live.values()) { m.d.x = m.x / innerWidth; m.d.y = m.y / innerHeight; } save(); }
+function stepDust(dt, t) {
+  const lx = rx, ly = ry;
+  for (const m of live.values()) {
+    if (!m.drag) {
+      m.th += (Math.sin(t * .17 + m.ph) * .35 + Math.sin(t * .41 + m.ph * 2.1) * .2) * dt;   /* the heading wanders slowly */
+      const tx = Math.cos(m.th) * m.sp, ty = Math.sin(m.th) * m.sp * .55 - 3;
+      m.vx += (tx - m.vx) * Math.min(1, dt * .7); m.vy += (ty - m.vy) * Math.min(1, dt * .7);
+      if (hasPointer) { const dx = m.x - lx, dy = m.y - ly, d2 = dx * dx + dy * dy; if (d2 < 22500 && d2 > 1) { const f = (1 - d2 / 22500) * 140 / Math.sqrt(d2); m.vx += dx * f * dt; m.vy += dy * f * dt; m.th = Math.atan2(m.vy, m.vx); } }
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      const W = innerWidth + 80, H = innerHeight + 80;
+      if (m.x < -40) m.x += W; else if (m.x > W - 40) m.x -= W;
+      if (m.y < -40) m.y += H; else if (m.y > H - 40) m.y -= H;
+    }
+    if (m.vx > 4) m.face = 1; else if (m.vx < -4) m.face = -1;
+    const sp = Math.hypot(m.vx, m.vy), tilt = sp > 2 ? Math.max(-28, Math.min(28, Math.atan2(m.vy, Math.abs(m.vx)) * 57.3 * .7)) : 0;
+    m.tilt += (tilt - m.tilt) * Math.min(1, dt * 3);
+    const near = hasPointer ? Math.max(0, 1 - Math.hypot(m.x - lx, m.y - ly) / 160) : 0;
+    m.el.style.transform = `translate(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px)`;
+    m.sv.style.transform = `scale(${(m.face * m.sc).toFixed(2)},${m.sc.toFixed(2)}) rotate(${m.tilt.toFixed(1)}deg)`;
+    m.el.style.setProperty('--k', m.drag ? 1.18 : (1 + near * .12).toFixed(2));
+  }
+  saveT += dt; if (saveT > 4) { saveT = 0; if (live.size) persist(); }
+}
+function showDust(d, x, y) {
+  closeBox(); openId = d.id; const pv = viewBox.querySelector('.pic'); pv.replaceChildren(); if (d.img) { const im = new Image(); im.src = d.img; im.alt = ''; pv.append(im); }
+  viewBox.querySelector('.body').textContent = d.text || ''; viewBox.querySelector('.meta').textContent = fmt(d.at);
+  place(viewBox, x, y); viewBox.classList.add('on');
+}
+viewBox.querySelector('.x').addEventListener('click', closeView);
+viewBox.querySelector('.del').addEventListener('click', () => { specks = specks.filter(d => d.id !== openId); save(); closeView(); renderDust(); });
+addEventListener('pagehide', () => { if (live.size) persist(); });
+viewBox.querySelector('.sort').addEventListener('click', () => { viewBox.querySelector('.meta').textContent = T[lang].sortSoon; });
+renderDust();
+page.addEventListener('wheel', (e) => { if (e.target.closest('.starp')) return; if (e.deltaY > 20 && view === 'me') go('sky'); else if (e.deltaY < -20 && view === 'sky') go('me'); else if (e.deltaY < -20 && view === 'star') go('sky'); }, { passive: true });
+
+const labels = [...document.querySelectorAll('.pl')], v3 = new THREE.Vector3();
+labels.forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); go('star', +b.dataset.k); }));
+document.querySelector('.sback').addEventListener('click', () => go('sky'));
+function renderLabels() { const nsb = document.querySelector('.newstar'); if (nsb) nsb.hidden = !PLANETS.some((p, k) => !STARS[k]); labels.forEach((b, k) => { const st = STARS[k]; if (!b) return; b.hidden = !st; if (!st) return; b.querySelector('span').textContent = (st.gal ? T[lang].st[starStatus(st)] : T[lang].drifting) + ' · ' + T[lang].nL(st.lights.length); }); }
+function hitPlanet(x, y) {
+  let best = -1, bd = 1e9;
+  PLANETS.forEach((p, k) => { if (!STARS[k]) return; v3.set(...p.home).project(camera); const sx = (v3.x + 1) / 2 * innerWidth, sy = (1 - v3.y) / 2 * innerHeight; const r = p.r / pxWorld * 1.1, d = Math.hypot(x - sx, y - sy); if (d < r && d < bd) { bd = d; best = k; } });
+  return best;
+}
+const sp = document.querySelector('.starp'), llWrap = document.querySelector('.lls'); let llEls = [];
+const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function ago(t) { const d = Math.floor((Date.now() - t) / 86400000); const L = T[lang]; return d <= 0 ? L.today : d === 1 ? L.yday : d < 14 ? L.daysAgo(d) : L.weeksAgo(Math.round(d / 7)); }
+function starStatus(st) { const all = st.lights.flatMap(x => x.recs); if (all.some(r => r.sample)) return st.status || 'Active'; const last = all.reduce((m, r) => Math.max(m, r.at ? Date.parse(r.at) : 0), 0); return last && Date.now() - last < 14 * 86400000 ? 'Active' : (all.length ? 'Dormant' : 'Active'); }
+function renderStar() {
+  const k = focusK; if (k < 0) return; const st = STARS[k], p = PLANETS[k], L = T[lang];
+  sp.style.setProperty('--c', p.color);
+  sp.querySelector('.kick').textContent = (st.gal ? L.inGal : L.drifting) + ' · ' + L.st[starStatus(st)];
+  sp.querySelector('h2').textContent = p.name;
+  const lawEl = sp.querySelector('.law'); lawEl.classList.toggle('edit', owner); lawEl.classList.toggle('empty', !st.law);
+  lawEl.textContent = st.law ? '“' + st.law + '”' : (owner ? L.writeLaw : ''); lawEl.hidden = !st.law && !owner;
+  const all = st.lights.flatMap(x => x.recs), last = all.reduce((m, r) => Math.max(m, r.at ? Date.parse(r.at) : 0), 0);
+  const nrec = all.some(r => r.sample) ? (st.records || all.length) : all.length;
+  sp.querySelector('.stat').textContent = `${L.nL(st.lights.length)} · ${nrec} ${L.recs}` + (last ? ` · ${L.lit} ${ago(last)}` : (st.lit ? ` · ${L.lit} ${st.lit}` : ''));
+  sp.querySelector('.lights').innerHTML = st.lights.map((l, i) => `<div class="ltw"><button type="button" class="lt" data-i="${i}" aria-pressed="${i === selL}"><i></i><span>${esc(l.name)}<small>${esc(l.forms.map(fname).join(' · '))}</small></span><em>${l.recs.length}</em></button><button type="button" class="ltd" data-i="${i}" aria-label="${esc(L.delLight)}: ${esc(l.name)}" title="${esc(L.delLight)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5M7 7v4M9 7v4"/></svg></button></div>`).join('');
+  sp.querySelectorAll('.ltd').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); selL = +b.dataset.i; selF = 'all'; renderStar(); askDelLight(); }));
+  sp.querySelectorAll('.lt').forEach(b => { b.addEventListener('click', () => { selL = +b.dataset.i; selF = 'all'; renderStar(); }); b.addEventListener('mouseenter', () => { U.uLS.value = +b.dataset.i; }); b.addEventListener('mouseleave', () => { U.uLS.value = selL; }); });
+  const l = st.lights[selL]; U.uLS.value = selL;
+  sp.querySelector('.ltitle').textContent = l ? l.name : ''; sp.querySelector('.dlL').hidden = !l; sp.querySelectorAll('.confirm').forEach(c => c.classList.remove('on'));
+  const fl = l ? ['all', ...l.forms] : [];
+  sp.querySelector('.forms').innerHTML = fl.map(f => `<button type="button" data-f="${esc(f)}" aria-pressed="${f === selF}">${esc(f === 'all' ? L.all : fname(f))}</button>`).join('');
+  sp.querySelectorAll('.forms button').forEach(b => b.addEventListener('click', () => { selF = b.dataset.f; renderStar(); }));
+  const addB = sp.querySelector('.addrec'); addB.hidden = !l; addB.textContent = selF === 'all' ? L.addAny : L.addTo(fname(selF));
+  const qf = sp.querySelector('.quick'); qf.hidden = !l; if (l) qf.querySelector('input').placeholder = L.quickPh(fname(selF === 'all' ? l.forms[0] : selF));
+  const rows = l ? l.recs.filter(r => selF === 'all' || r.form === selF) : [];
+  sp.querySelector('.samp').hidden = !!st.fresh || !(l && l.recs.some(r => r.sample)); sp.querySelectorAll('.sect')[1].hidden = !l;
+  sp.querySelector('.recs').innerHTML = !l ? `<div class="empty">${esc(L.firstLight)}</div>` : rows.length ? rows.map(r => {
+    const lead = r.photos && r.photos[0] ? `<i class="th" style="background-image:url(${r.photos[0].src})"></i>` : r.color ? `<i class="sw" style="background:${esc(r.color)}"></i>` : '';
+    return `<button type="button" class="rc" data-id="${esc(r.id)}"><b>${lead}${esc(recTitle(r))}</b><span>${esc(fname(r.form))}${r.vis === 'sky' ? ' · ' + esc(L.visSky) : ''}</span><span class="d">${esc(recDate(r))}</span></button>`; }).join('') : `<div class="empty">${esc(L.empty)}</div>`;
+  sp.querySelectorAll('.rc').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); const r = l.recs.find(x => x.id === b.dataset.id); if (r) openEd(r.form, r); }));
+  llEls.forEach((el, i) => el.setAttribute('aria-pressed', String(i === selL)));
+}
+function buildLL() {
+  const st = STARS[focusK];
+  llWrap.innerHTML = st.lights.map((l, i) => `<button type="button" class="ll" data-i="${i}">${esc(l.name)}</button>`).join('');
+  llEls = [...llWrap.querySelectorAll('.ll')];
+  llEls.forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); selL = +b.dataset.i; selF = 'all'; renderStar(); }));
+  llEls.forEach((el, i) => el.setAttribute('aria-pressed', String(i === selL)));
+}
+const lv = new THREE.Vector3();
+function placeLL(t) {
+  if (focusK < 0) return; const a = t * .1 + focusK, c = Math.cos(a), sn = Math.sin(a), R = U.uFR.value * 1.04;
+  llEls.forEach((el, i) => {
+    const d = U.uLD.value[i]; if (!d) return;
+    const x = c * d.x + sn * d.z, y = d.y, z = -sn * d.x + c * d.z;
+    lv.set(U.uFC.value.x + x * R, U.uFC.value.y + y * R, U.uFC.value.z + z * R).project(camera);
+    el.style.transform = `translate(${((lv.x + 1) / 2 * innerWidth + 8).toFixed(1)}px,${((1 - lv.y) / 2 * innerHeight - 8).toFixed(1)}px)`;
+    el.classList.toggle('on', z > .25);
+  });
+}
+const newBtn = sp.querySelector('.sect .add'), newF = sp.querySelector('.newl'), newI = newF.querySelector('input[name=n]'), fpick = newF.querySelector('.fpick'), cIn = newF.querySelector('input[name=c]'), lightIt = newF.querySelector('.lightit');
+const FORMS = ['Notebook', 'Library', 'Photo wall', 'Sticky notes', 'Reminders', 'Links'];
+const FICON = { Notebook: '<path d="M3 1.5h8v11H3z M5 4.5h4 M5 7h4"/>', Library: '<path d="M2 2h3v10H2z M6 2h3v10H6z M10 3l2.5-.6 1.8 9.5-2.5.6z"/>', 'Photo wall': '<path d="M1.5 2.5h11v9h-11z M3 10l3-3.5 2.5 2.5 1.5-1.5 2 2.5"/>', 'Sticky notes': '<path d="M2 2h10v7l-3 3H2z M9 12V9h3"/>', Reminders: '<path d="M7 2.5a3.5 3.5 0 0 1 3.5 3.5v3l1 1.5h-9l1-1.5V6A3.5 3.5 0 0 1 7 2.5z M5.8 12.3h2.4"/>', Links: '<path d="M6 8l2-2 M5 6L3.5 7.5a2 2 0 0 0 3 3L8 9 M9 8l1.5-1.5a2 2 0 0 0-3-3L6 5"/>' };
+let pickSel = new Set(['Notebook']), custom = [];
+const fname = (f) => (T[lang].FN && T[lang].FN[f]) || f;
+function renderPick() {
+  fpick.innerHTML = [...FORMS, ...custom].map(f => `<button type="button" data-f="${esc(f)}" aria-pressed="${pickSel.has(f)}">${FICON[f] ? `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true">${FICON[f]}</svg>` : ''}${esc(fname(f))}</button>`).join('');
+  fpick.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const f = b.dataset.f; pickSel.has(f) ? pickSel.delete(f) : pickSel.add(f); renderPick(); }));
+  lightIt.disabled = !(newI.value.trim() && pickSel.size);
+}
+const addCustom = () => { const v = cIn.value.trim(); if (!v) return; if (!custom.includes(v) && !FORMS.includes(v)) custom.push(v); pickSel.add(v); cIn.value = ''; renderPick(); };
+newF.querySelector('.cadd').addEventListener('click', addCustom);
+cIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } });
+newI.addEventListener('input', renderPick);
+const closeNew = () => { newF.classList.remove('on'); newI.value = ''; cIn.value = ''; pickSel = new Set(['Notebook']); custom = []; };
+newF.querySelector('.ncancel').addEventListener('click', closeNew);
+newBtn.addEventListener('click', () => { if (newF.classList.contains('on')) { closeNew(); return; } newF.classList.add('on'); renderPick(); newI.focus(); });
+newF.addEventListener('submit', (e) => {
+  e.preventDefault(); const name = newI.value.trim(); if (!name || !pickSel.size || focusK < 0) return;
+  const st = STARS[focusK]; if (st.lights.length >= LDIRS.length) return;
+  st.lights.push({ name, forms: [...FORMS, ...custom].filter(f => pickSel.has(f)), recs: [] }); selL = st.lights.length - 1; selF = 'all';
+  closeNew(); renderStar(); buildLL(); renderLabels();
+});
+newF.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeNew(); } });
+/* ---------- a new star ---------- */
+const birth = document.querySelector('.birth'), bf = birth.querySelector('form'), bGo = bf.querySelector('.go2'), bSteps = [...bf.querySelectorAll('.step')];
+const bNm = bf.querySelector('.nm'), bKw = bf.querySelector('.kw'), bLw = bf.querySelector('.lw'), bKinds = bf.querySelector('.kinds');
+let bStep = 1, bKind = 'promise', bK = -1, bColor = '#C9D1D6';
+const kwColor = (t) => { let h = 0; for (const c of t.trim().toLowerCase()) h = (h * 31 + c.charCodeAt(0)) | 0; const c = new THREE.Color().setHSL(((h >>> 0) % 360) / 360, .55, .72); return '#' + c.getHexString(); };
+function bRender() {
+  const L = T[lang];
+  bSteps.forEach(st => st.classList.toggle('on', +st.dataset.s === bStep));
+  bf.querySelector('.seed').style.display = bStep < 4 ? '' : 'none';
+  bf.querySelector('.bq3').textContent = L.bQ3(bNm.value.trim() || '…');
+  bKinds.innerHTML = Object.entries(L.kinds).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${k === bKind}">${esc(v[0])}</button>`).join('');
+  bKinds.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { bKind = b.dataset.k; bRender(); bLw.focus(); }));
+  bLw.placeholder = L.kinds[bKind][1];
+  bColor = kwColor(bKw.value || bNm.value || 'star'); bf.style.setProperty('--sc', bColor); bf.querySelector('.sw').textContent = bKw.value.trim() ? bColor.toUpperCase() : '';
+  const ok = bStep === 1 ? !!bNm.value.trim() : bStep === 2 ? bKw.value.trim().split(/\s+/).filter(Boolean).length >= 1 : bStep === 3 ? !!bLw.value.trim() : true;
+  bGo.disabled = !ok; bGo.textContent = bStep === 3 ? L.bBorn : bStep === 4 ? L.bVisit : L.bCont;
+  bf.querySelector('.bx').textContent = bStep === 4 ? L.bStay : L.cancel;
+  if (bStep === 4) { bf.querySelector('.born').textContent = bNm.value.trim(); bf.querySelector('.bl').textContent = '“' + bLw.value.trim() + '”'; }
+}
+[bNm, bKw, bLw].forEach(i => i.addEventListener('input', bRender));
+function openBirth() {
+  bK = PLANETS.findIndex((p, k) => !STARS[k]);
+  if (bK < 0) { const t = document.querySelector('.dbox.view .meta'); return; }
+  bStep = 1; bKind = 'promise'; bNm.value = bKw.value = bLw.value = ''; birth.classList.remove('lift'); birth.classList.add('on'); bRender(); bNm.focus();
+}
+const closeBirth = () => { birth.classList.remove('on', 'lift'); };
+document.querySelector('.newstar').addEventListener('click', (e) => { e.stopPropagation(); openBirth(); });
+bf.querySelector('.bx').addEventListener('click', closeBirth);
+birth.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeBirth(); } });
+birth.addEventListener('click', (e) => e.stopPropagation());
+bf.addEventListener('submit', (e) => {
+  e.preventDefault(); if (bGo.disabled) return;
+  if (bStep < 3) { bStep++; bRender(); (bStep === 2 ? bKw : bLw).focus(); return; }
+  if (bStep === 3) {
+    const k = bK, p = PLANETS[k], name = bNm.value.trim();
+    p.name = name; p.color = bColor; U.uPC.value[k].set(bColor);
+    STARS[k] = { law: bLw.value.trim(), status: 'Active', records: 0, lit: 'just now', gal: false, fresh: true, lights: [] };
+    STARS[k].name = name; STARS[k].color = bColor; makeLabel(k); renderLabels(); saveU();
+    birth.classList.add('lift'); setTimeout(() => { birth.classList.remove('lift'); bStep = 4; bRender(); }, 2600);
+    return;
+  }
+  closeBirth(); go('star', bK);
+});
+function makeLabel(k) {
+  const p = PLANETS[k];
+  if (labels[k]) { const ob = labels[k]; ob.style.setProperty('--c', p.color); ob.querySelector('b').textContent = p.name; ob.hidden = false; return; }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pl'; b.dataset.k = k; b.style.setProperty('--c', p.color); b.style.setProperty('--fs', '22px');
+  const nb = document.createElement('b'); nb.textContent = p.name; b.append(nb, document.createElement('span'));
+  b.addEventListener('click', (ev) => { ev.stopPropagation(); go('star', k); });
+  document.querySelector('.sky').append(b); labels[k] = b;
+}
+let saveTimer = 0;
+const syncEl = document.querySelector('.sync');
+const setSync = (t, err) => { syncEl.textContent = t; syncEl.classList.toggle('err', !!err); };
+function publicCopy() {
+  return { stars: STARS.map(st => st && { name: st.name, color: st.color, law: st.law, gal: st.gal, lights: st.lights.map(l => ({ name: l.name, forms: l.forms, recs: l.recs.filter(r => r.vis === 'sky').map(r => { const c = { ...r }; delete c.applied; return c; }) })) }) };
+}
+function saveU() {
+  if (!REMOTE) { try { localStorage.setItem(UKEY, JSON.stringify({ stars: STARS })); } catch (e) {} return; }
+  if (!owner || !sb) return;
+  clearTimeout(saveTimer); setSync(T[lang].saving);
+  saveTimer = setTimeout(async () => {
+    const now = new Date().toISOString();
+    const r1 = await sb.from('universe').upsert({ owner: uid, data: { stars: STARS, birds: specks }, updated_at: now });
+    const r2 = await sb.from('public_view').upsert({ id: 1, data: publicCopy(), updated_at: now });
+    if (r1.error || r2.error) { console.warn(r1.error || r2.error); setSync(T[lang].saveErr, true); } else setSync(T[lang].saved);
+  }, 700);
+}
+async function upload(blob, name) {
+  if (!REMOTE || !owner || !sb) return null;
+  const safe = (name || 'file').replace(/[^\w.\-]+/g, '-').slice(-60);
+  const path = `${uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}-${safe}`;
+  setSync(T[lang].uploading);
+  const { error } = await sb.storage.from('media').upload(path, blob, { contentType: blob.type || 'application/octet-stream', upsert: false });
+  if (error) { console.warn(error); setSync(T[lang].saveErr, true); return null; }
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+const dataBlob = async (src) => (await fetch(src)).blob();
+PLANETS.forEach((p, k) => { const st = STARS[k]; if (st && st.name && st.color) { p.name = st.name; p.color = st.color; U.uPC.value[k].set(st.color); makeLabel(k); } });
+
+/* ---------- entering content in a light ---------- */
+const ed = document.querySelector('.ed'), edBody = ed.querySelector('.body'), edFsw = ed.querySelector('.fsw'), edApp = ed.querySelector('.app'), edSave = ed.querySelector('.save'), edDel = ed.querySelector('.del');
+let cur = null, curForm = 'Notebook', editing = null;
+const BASE = { Notebook: 'note', Library: 'lib', 'Photo wall': 'photo', 'Sticky notes': 'sticky', Reminders: 'rem', Links: 'link' };
+const base = (f) => BASE[f] || 'note';
+const STICKY = ['#F4E3A1', '#F6C9B8', '#CFE3C4', '#C9DCEF', '#E2D1EE'];
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function recTitle(r) { return r.title || (r.photos && r.photos[0] && r.photos[0].cap) || (r.body || '').split('\n')[0].slice(0, 80) || (r.photos && r.photos.length ? r.photos.length + ' photo' + (r.photos.length > 1 ? 's' : '') : '') || r.url || '—'; }
+function recDate(r) { if (r.date && r.sample) return r.date; const d = new Date(r.due || r.at || Date.now()); return isNaN(d) ? '' : d.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric' }); }
+function shrink(file, max) { return new Promise(res => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .8)); }; im.onerror = () => res(null); im.src = fr.result; }; fr.readAsDataURL(file); }); }
+const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+async function addFiles(list) { for (const f of list) { if (f.type.startsWith('image/') && base(curForm) !== 'lib') { let src = await shrink(f, 1600); if (src && REMOTE) src = (await upload(await dataBlob(src), f.name)) || src; if (src) cur.files.push({ name: f.name, kind: 'IMG', size: kb(f.size), src, url: src.startsWith('data:') ? '' : src }); } else { const url = REMOTE ? await upload(f, f.name) : null; cur.files.push({ name: f.name, kind: (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4), size: kb(f.size), url: url || '' }); } } if (REMOTE) setSync(''); if (base(curForm) === 'lib' && !cur.title && cur.files[0]) cur.title = cur.files[0].name.replace(/\.[^.]+$/, ''); renderEd(); }
+async function addPhotos(list) { for (const f of list) if (f.type.startsWith('image/')) { let src = await shrink(f, REMOTE ? 1600 : 900); if (src && REMOTE) src = (await upload(await dataBlob(src), f.name)) || src; if (src) cur.photos.push({ src, cap: '' }); } if (REMOTE) setSync(''); renderEd(); }
+function fileCards() { return `<div class="cards">${cur.files.map((f, i) => `<div class="fc"><span class="k">${esc(f.kind)}</span><b>${f.url || (f.kind === 'LINK' && /^https?:/.test(f.name)) ? `<a href="${esc(f.url || f.name)}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</b><small>${esc(f.size || '')}</small><button type="button" class="x" data-rmf="${i}" aria-label="Remove">×</button></div>`).join('')}</div>`; }
+function dropZone(big, label, sub, multiple, accept) { return `<label class="drop${big ? ' big' : ''}"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}<input type="file" hidden ${multiple ? 'multiple' : ''} ${accept ? `accept="${accept}"` : ''}></label>`; }
+function renderEd() {
+  const L = T[lang], E = L.ed, k = focusK, st = STARS[k], l = st.lights[selL], b = base(curForm);
+  ed.style.setProperty('--c', PLANETS[k].color);
+  ed.querySelector('.crumb').innerHTML = `${esc(editing ? L.editIn : L.newIn)} · <b>${esc(PLANETS[k].name)}</b> · ${esc(l.name)} · ${esc(fname(curForm))}`;
+  edFsw.hidden = !!editing || l.forms.length < 2;
+  edFsw.innerHTML = l.forms.map(f => `<button type="button" data-f="${esc(f)}" aria-pressed="${f === curForm}">${esc(fname(f))}</button>`).join('');
+  edFsw.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { curForm = x.dataset.f; renderEd(); }));
+  let h = '';
+  if (b === 'note') h = `<input class="ttl" data-k="title" placeholder="${esc(E.ttlPh)}" value="${esc(cur.title)}">
+    <div class="tools" role="toolbar" aria-label="Formatting"><button type="button" data-md="## " title="Heading">H</button><button type="button" data-md="- " title="List">List</button><button type="button" data-md="> " title="Quote">Quote</button><button type="button" data-wrap="[|](https://)" title="Link">Link</button><button type="button" data-wrap="\`|\`" title="Code">&lt;/&gt;</button><i></i><label class="gbtn" style="display:inline-flex;align-items:center">${esc(E.attach)}<input type="file" hidden multiple data-files></label></div>
+    <textarea data-k="body" placeholder="${esc(E.bodyPh)}">${esc(cur.body)}</textarea>
+    ${cur.files.length ? fileCards() : dropZone(false, `${esc(E.dropN)} <u>${esc(E.choose)}</u>`, '', true, '')}
+    <input class="line" data-link placeholder="${esc(E.linkPh)}">`;
+  else if (b === 'lib') h = `${cur.files.length ? fileCards() : dropZone(true, esc(E.libDrop), esc(E.linkPh.replace(/^or /, '')), false, '')}
+    <input class="line" data-link placeholder="${esc(E.linkPh)}">
+    <input class="ttl" data-k="title" placeholder="${esc(E.titlePh)}" value="${esc(cur.title)}" style="font-size:26px">
+    <textarea data-k="body" placeholder="${esc(E.whyPh)}" style="min-height:120px">${esc(cur.body)}</textarea>`;
+  else if (b === 'photo') h = `${cur.photos.length ? `<div class="pgrid">${cur.photos.map((p, i) => `<div class="ph"><img src="${p.src}" alt=""><input data-cap="${i}" placeholder="${esc(E.capPh)}" value="${esc(p.cap)}"><button type="button" class="x" data-rmp="${i}" aria-label="Remove">×</button></div>`).join('')}</div>` : ''}
+    ${dropZone(!cur.photos.length, esc(E.photoDrop), esc(E.photoSub), true, 'image/*')}
+    <span class="lbl">${esc(E.datL)}</span><input type="date" class="line" data-k="day" value="${esc(cur.day || today())}">
+    <textarea data-k="body" placeholder="${esc(E.notePh)}" style="min-height:80px">${esc(cur.body)}</textarea>`;
+  else if (b === 'sticky') h = `<div class="sticky" style="background:${esc(cur.color || STICKY[0])}"><textarea data-k="body" placeholder="${esc(E.stickyPh)}">${esc(cur.body)}</textarea></div>
+    <span class="lbl">${esc(E.colL)}</span><div class="swr">${STICKY.map(c => `<button type="button" data-col="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${(cur.color || STICKY[0]) === c}"></button>`).join('')}</div>`;
+  else if (b === 'rem') h = `<input class="ttl" data-k="title" placeholder="${esc(E.remPh)}" value="${esc(cur.title)}">
+    <span class="lbl">${esc(E.whenL)}</span><input type="date" class="line" data-k="due" value="${esc(cur.due || today())}">
+    <span class="lbl">${esc(E.repL)}</span><div class="rrow">${E.rep.map((r, i) => `<button type="button" data-rep="${i}" aria-pressed="${(cur.rep || 0) === i}">${esc(r)}</button>`).join('')}</div>
+    <textarea data-k="body" placeholder="${esc(E.notePh)}" style="min-height:80px">${esc(cur.body)}</textarea>`;
+  else if (b === 'link') h = `<span class="lbl">${esc(E.urlL)}</span><input class="line" data-k="url" placeholder="${esc(E.urlPh)}" value="${esc(cur.url)}" style="font:16px var(--mono)">
+    <input class="ttl" data-k="title" placeholder="${esc(E.titlePh)}" value="${esc(cur.title)}" style="font-size:26px">
+    <textarea data-k="body" placeholder="${esc(E.whyPh)}" style="min-height:120px">${esc(cur.body)}</textarea>`;
+  h += `<span class="note">${esc(REMOTE ? L.keptR : L.kept)}</span>`;
+  edBody.innerHTML = h;
+  edBody.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { cur[i.dataset.k] = i.value; if (i.dataset.k === 'url' && !cur.title) {} edValid(); }));
+  edBody.querySelectorAll('[data-cap]').forEach(i => i.addEventListener('input', () => { cur.photos[+i.dataset.cap].cap = i.value; }));
+  edBody.querySelectorAll('[data-rmp]').forEach(x => x.addEventListener('click', () => { cur.photos.splice(+x.dataset.rmp, 1); renderEd(); }));
+  edBody.querySelectorAll('[data-rmf]').forEach(x => x.addEventListener('click', () => { cur.files.splice(+x.dataset.rmf, 1); renderEd(); }));
+  edBody.querySelectorAll('[data-col]').forEach(x => x.addEventListener('click', () => { cur.color = x.dataset.col; renderEd(); }));
+  edBody.querySelectorAll('[data-rep]').forEach(x => x.addEventListener('click', () => { cur.rep = +x.dataset.rep; renderEd(); }));
+  edBody.querySelectorAll('[data-md],[data-wrap]').forEach(x => x.addEventListener('click', () => {
+    const ta = edBody.querySelector('textarea[data-k=body]'); if (!ta) return; const a0 = ta.selectionStart, a1 = ta.selectionEnd, v = ta.value;
+    if (x.dataset.md) { const ls = v.lastIndexOf('\n', a0 - 1) + 1; ta.value = v.slice(0, ls) + x.dataset.md + v.slice(ls); ta.selectionStart = ta.selectionEnd = a1 + x.dataset.md.length; }
+    else { const [p1, p2] = x.dataset.wrap.split('|'); ta.value = v.slice(0, a0) + p1 + v.slice(a0, a1) + p2 + v.slice(a1); ta.selectionStart = a0 + p1.length; ta.selectionEnd = a1 + p1.length; }
+    cur.body = ta.value; ta.focus(); edValid();
+  }));
+  edBody.querySelectorAll('input[type=file]').forEach(fi => fi.addEventListener('change', () => { (b === 'photo' ? addPhotos : addFiles)([...fi.files]); }));
+  edBody.querySelectorAll('.drop').forEach(z => {
+    z.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); z.classList.remove('over'); (b === 'photo' ? addPhotos : addFiles)([...e.dataTransfer.files]); });
+  });
+  const li = edBody.querySelector('[data-link]'); if (li) li.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const u = li.value.trim(); if (!u) return; let host = u; try { host = new URL(u.startsWith('http') ? u : 'https://' + u).hostname; } catch (er) {} cur.files.push({ name: u, kind: 'LINK', size: host }); li.value = ''; renderEd(); });
+  ed.querySelectorAll('.vis button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === (cur.vis || 'me'))));
+  edApp.value = cur.applied || ''; edDel.hidden = !editing; edValid();
+}
+function edValid() { const c = cur; edSave.disabled = !((c.title || '').trim() || (c.body || '').trim() || c.files.length || c.photos.length || (c.url || '').trim()); }
+function openEd(form, rec) {
+  const l = STARS[focusK].lights[selL]; editing = rec || null;
+  curForm = form && form !== 'all' ? form : l.forms[0];
+  cur = rec ? JSON.parse(JSON.stringify({ files: [], photos: [], ...rec })) : { title: '', body: '', files: [], photos: [], vis: 'me', applied: '' };
+  ed.classList.add('on'); renderEd();
+  if (!owner) { edBody.querySelectorAll('input,textarea').forEach(i => { i.readOnly = true; i.placeholder = ''; }); const c = ed.querySelector('.crumb'); c.innerHTML = c.innerHTML.replace(esc(T[lang].editIn), esc(T[lang].readIn)); return; }
+  const f = edBody.querySelector('.ttl,textarea,.line'); if (f) f.focus();
+}
+const closeEd = () => { ed.classList.remove('on'); cur = null; editing = null; };
+ed.querySelector('.edx').addEventListener('click', closeEd);
+ed.addEventListener('click', (e) => e.stopPropagation());
+ed.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeEd(); } if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !edSave.disabled) edSave.click(); });
+ed.querySelectorAll('.vis button').forEach(x => x.addEventListener('click', () => { cur.vis = x.dataset.v; renderEd(); }));
+edApp.addEventListener('input', () => { cur.applied = edApp.value; });
+edSave.addEventListener('click', () => {
+  if (edSave.disabled) return; const st = STARS[focusK], l = st.lights[selL];
+  const rec = { ...cur, form: curForm, id: editing ? editing.id : 'r' + Date.now().toString(36), at: editing ? editing.at : new Date().toISOString() };
+  delete rec.sample; delete rec.date;
+  if (editing) { const i = l.recs.findIndex(r => r.id === editing.id); if (i >= 0) l.recs[i] = rec; } else { l.recs.unshift(rec); st.records = (st.records || 0) + 1; st.lit = 'just now'; }
+  saveU(); closeEd(); selF = 'all'; renderStar(); flash();
+});
+edDel.addEventListener('click', () => { if (!editing) return; const st = STARS[focusK], l = st.lights[selL]; l.recs = l.recs.filter(r => r.id !== editing.id); st.records = Math.max(0, (st.records || 1) - 1); saveU(); closeEd(); renderStar(); });
+sp.querySelector('.addrec').addEventListener('click', (e) => { e.stopPropagation(); openEd(selF); });
+sp.querySelector('.quick').addEventListener('submit', (e) => {
+  e.preventDefault(); const inp = e.target.querySelector('input'), v = inp.value.trim(); if (!v) return;
+  const st = STARS[focusK], l = st.lights[selL], form = selF === 'all' ? l.forms[0] : selF, b = base(form);
+  const rec = { id: 'r' + Date.now().toString(36), form, files: [], photos: [], vis: 'me', at: new Date().toISOString(), title: b === 'rem' ? v : '', body: b === 'rem' ? '' : v };
+  if (b === 'link') { rec.url = v; rec.body = ''; } if (b === 'sticky') rec.color = STICKY[l.recs.length % STICKY.length];
+  l.recs.unshift(rec); st.records = (st.records || 0) + 1; st.lit = 'just now'; inp.value = ''; saveU(); renderStar(); flash();
+});
+function flash() { U.uLS.value = selL; }
+const _newF = sp.querySelector('.newl'); _newF.addEventListener('submit', () => setTimeout(saveU, 0));
+/* ---------- deleting ---------- */
+const cL = sp.querySelector('.cL'), cS = sp.querySelector('.cS');
+function askDelLight() { const l = STARS[focusK].lights[selL]; if (!l) return; cL.querySelector('p').textContent = T[lang].cfL(l.name, l.recs.length); cS.classList.remove('on'); cL.classList.add('on'); cL.scrollIntoView({ block: 'nearest' }); cL.querySelector('.cc').focus(); }
+sp.querySelector('.dlL').addEventListener('click', (e) => { e.stopPropagation(); askDelLight(); });
+sp.querySelector('.dlS').addEventListener('click', (e) => { e.stopPropagation(); const st = STARS[focusK], r = st.lights.reduce((a, l) => a + l.recs.length, 0); cS.querySelector('p').textContent = T[lang].cfS(PLANETS[focusK].name, st.lights.length, r); cL.classList.remove('on'); cS.classList.add('on'); cS.scrollIntoView({ block: 'nearest' }); cS.querySelector('.cc').focus(); });
+sp.querySelectorAll('.confirm .cc').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); b.closest('.confirm').classList.remove('on'); }));
+cL.querySelector('.cd').addEventListener('click', (e) => {
+  e.stopPropagation(); const st = STARS[focusK], l = st.lights[selL]; if (!l) return;
+  st.records = Math.max(0, (st.records || 0) - l.recs.length); st.lights.splice(selL, 1);
+  selL = Math.max(0, Math.min(selL, st.lights.length - 1)); selF = 'all'; closeEd();
+  saveU(); renderStar(); buildLL(); renderLabels();
+});
+cS.querySelector('.cd').addEventListener('click', (e) => {
+  e.stopPropagation(); const k = focusK; closeEd(); cS.classList.remove('on');
+  go('sky'); STARS[k] = null; focusK = -1; llWrap.innerHTML = ''; llEls = [];
+  setTimeout(() => { if (view !== 'star') U.uFK.value = -1; }, 2600);
+  saveU(); renderLabels();
+});
+/* ---------- account ---------- */
+const acb = document.querySelector('.acb'), signin = document.querySelector('.signin'), smsg = signin.querySelector('.smsg');
+function renderAcct() { if (!REMOTE) return; acb.hidden = false; acb.textContent = signedEmail ? T[lang].signOut : T[lang].signIn; if (signedEmail && !owner) setSync(T[lang].notOwner, true); }
+acb.addEventListener('click', async (e) => { e.stopPropagation(); if (signedEmail) { await sb.auth.signOut(); location.reload(); } else { signin.hidden = !signin.hidden; smsg.textContent = ''; if (!signin.hidden) signin.querySelector('input').focus(); } });
+signin.addEventListener('click', (e) => e.stopPropagation());
+signin.querySelector('.sx').addEventListener('click', () => { signin.hidden = true; });
+signin.addEventListener('submit', async (e) => {
+  e.preventDefault(); const email = signin.querySelector('input').value.trim(); if (!email || !sb) return;
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+  smsg.textContent = error ? T[lang].siErr : T[lang].siSent;
+});
+if (sb) sb.auth.onAuthStateChange((ev, session) => { const em = session && session.user ? (session.user.email || '').toLowerCase() : ''; if ((ev === 'SIGNED_IN' && em && em !== signedEmail) || (ev === 'SIGNED_OUT' && signedEmail)) location.reload(); });
+renderAcct();
+/* ---------- editing a planet's law ---------- */
+sp.querySelector('.law').addEventListener('click', () => {
+  if (!owner || focusK < 0) return; const st = STARS[focusK], el = sp.querySelector('.law');
+  const inp = document.createElement('input'); inp.className = 'lawin'; inp.value = st.law || ''; inp.placeholder = T[lang].lawPh; el.replaceWith(inp); inp.focus();
+  let fin = false;
+  const done = (keep) => { if (fin) return; fin = true; if (keep) { const v = inp.value.trim(); if (v !== (st.law || '')) { (st.laws = st.laws || []).push({ text: st.law || '', until: new Date().toISOString() }); st.law = v; saveU(); } } inp.replaceWith(el); renderStar(); };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(true); } if (e.key === 'Escape') { e.stopPropagation(); done(false); } });
+  inp.addEventListener('blur', () => { if (inp.isConnected) done(true); });
+});
+renderLabels();
+function placeLabels() {
+  PLANETS.forEach((p, k) => { if (!labels[k]) return; v3.set(p.home[0], p.home[1] - p.r - .06, p.home[2]).project(camera); labels[k].style.left = ((v3.x + 1) / 2 * innerWidth) + 'px'; labels[k].style.top = ((1 - v3.y) / 2 * innerHeight) + 'px'; });
+}
+
+/* ---------- run ---------- */
+const clock = new THREE.Clock(false);
+const ez = (dt, rate) => 1 - Math.exp(-dt * rate);
+await build();
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+geo.setAttribute('aStar', new THREE.BufferAttribute(star, 3)); geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 1));
+geo.setAttribute('aPart', new THREE.BufferAttribute(part, 1)); geo.setAttribute('aShade', new THREE.BufferAttribute(shade, 1)); geo.setAttribute('aOcc', new THREE.BufferAttribute(occ, 1));
+const bust = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: U, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+bust.frustumCulled = false; scene.add(bust);
+if (!reduce) await new Promise(r => setTimeout(r, 380));
+clock.start(); if (reduce) { ready = true; page.dataset.phase = 'ready'; light.material.uniforms.uOn.value = 1; }
+const windT = new THREE.Vector2();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  if (!reduce) { U.uTime.value = t; U.uAssemble.value = Math.min(1, t / 2.6); }
+  if (!ready && U.uAssemble.value > .55) { ready = true; page.dataset.phase = 'ready'; }
+  const lu = light.material.uniforms.uOn; lu.value += (Math.min(1, 1.6 * U.uAssemble.value) - lu.value) * ez(dt, 4);
+  if (!reduce) dustU.uOn.value += (1 - dustU.uOn.value) * ez(dt, .8);
+  if (!reduce && t > 2.34 && t < 4.54) { const s = (t - 2.34) / 2.2; U.uShine.value = 2.8 - (1 - (1 - s) * (1 - s)) * 7.4; } else U.uShine.value = 99;
+  const idle = !hasPointer || t - lastMove > 1.5 && matchMedia('(pointer: coarse)').matches;
+  if (idle) { lightT.set(1.9 * Math.sin(.45 * t), .5 + .8 * Math.cos(.33 * t), 2.6); headT.set(.35 * Math.sin(.45 * t), .12 * Math.cos(.33 * t)); }
+  else { ray.setFromCamera(ndc, camera); ray.ray.intersectPlane(plane, lightT); headT.set(.5 * ndc.x, .18 * ndc.y); }
+  if (view !== 'me') headT.set(0, 0);
+  const plx = U.uLight.value.x, ply = U.uLight.value.y, phx = U.uHead.value.x;
+  U.uLight.value.lerp(lightT, reduce ? 1 : ez(dt, 5));
+  const hk = reduce ? 0 : ez(dt, idle ? 1.5 : 3); U.uHead.value.x += (headT.x - U.uHead.value.x) * hk; U.uHead.value.y += (-headT.y - U.uHead.value.y) * hk;
+  if (!reduce && dt > 0) {
+    const wx = Math.max(-1, Math.min(1, ((U.uLight.value.x - plx) * .05 - (U.uHead.value.x - phx) * 1.6) / dt * .25)), wy = Math.max(-1, Math.min(1, (U.uLight.value.y - ply) * .05 / dt * .25));
+    windT.x += (wx - windT.x) * ez(dt, 3); windT.y += (wy - windT.y) * ez(dt, 3); windT.multiplyScalar(1 - ez(dt, .9));
+    U.uWind.value.lerp(windT, ez(dt, 2.2));
+  }
+  const zt = view === 'me' ? 0 : 1; zoomT += (zt - zoomT) * (reduce ? 1 : ez(dt, .9)); U.uZoom.value = zoomT;
+  if (view === 'sky') placeLabels();
+  const ft = view === 'star' ? 1 : 0; U.uFocus.value += (ft - U.uFocus.value) * (reduce ? 1 : ez(dt, 1.1));
+  PLANETS.forEach((p, k) => { const st = STARS[k], tg = st ? pcount(st.lights.length, k) : 0; U.uPN.value[k] += (tg - U.uPN.value[k]) * (reduce ? 1 : ez(dt, st && st.fresh ? .45 : .8)); });
+  if (focusK >= 0) { const nl = STARS[focusK].lights.length; U.uLN.value += (nl - U.uLN.value) * ez(dt, 3); if (Math.abs(nl - U.uLN.value) < .02) U.uLN.value = nl; }
+  if (view === 'star') placeLL(t);
+  stepDust(reduce ? 0 : dt, t);
+  renderer.render(scene, camera);
+});
+}
+</script>
+</body>
+</html>
